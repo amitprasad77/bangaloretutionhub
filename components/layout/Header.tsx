@@ -9,11 +9,11 @@ import { Dropdown } from "@/components/ui/Dropdown";
 import { dashboardPath } from "@/lib/utils";
 
 const links = [
-  { href: "#plans", label: "Plans" },
-  { href: "#subjects", label: "Subjects" },
-  { href: "#boards", label: "Boards" },
-  { href: "#classes", label: "Classes" },
-  { href: "#areas", label: "Areas" },
+  { href: "/#plans", label: "Plans" },
+  { href: "/#subjects", label: "Subjects" },
+  { href: "/#boards", label: "Boards" },
+  { href: "/#classes", label: "Classes" },
+  { href: "/#areas", label: "Areas" },
   { href: "/signup?role=tutor", label: "Become a Tutor" },
 ];
 

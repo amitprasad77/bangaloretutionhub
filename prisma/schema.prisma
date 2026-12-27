@@ -126,6 +126,7 @@ model TutorProfile {
   totalReviews        Int           @default(0)
   profileImage        String?
   teachingMode        String        @default("home") // home, online, both
+  availability        String?       // Preferred teaching slots, e.g. "Mon-Fri 5pm-8pm"
   govIdType           String?       // Aadhaar, PAN, etc.
   govIdNumber         String?
   govIdVerified       Boolean       @default(false)
@@ -189,6 +190,7 @@ model EnquiryTutorMatch {
   demoDate        DateTime?
   demoTime        String?
   demoNotes       String?
+  demoPaid        Boolean     @default(false) // first demo is free, later demos are paid
   confirmed       Boolean     @default(false)
   createdAt       DateTime    @default(now())
   updatedAt       DateTime    @updatedAt

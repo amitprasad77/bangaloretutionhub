@@ -1,16 +1,15 @@
 import Link from "next/link";
 import { GraduationCap, Home } from "lucide-react";
 import SignOutButton from "@/components/auth/SignOutButton";
+import DashboardNav, { type NavItem } from "@/components/dashboard/DashboardNav";
 
 export default function DashboardShell({
-  title,
-  subtitle,
   user,
+  nav,
   children,
 }: {
-  title: string;
-  subtitle: string;
   user: { name: string; email: string; role: string };
+  nav?: NavItem[];
   children?: React.ReactNode;
 }) {
   return (
@@ -33,24 +32,15 @@ export default function DashboardShell({
               <Home className="h-4 w-4" />
               <span className="hidden sm:inline">Homepage</span>
             </Link>
+            <span className="hidden text-sm text-slate-600 md:inline">
+              {user.name} · <span className="text-xs font-semibold uppercase text-primary-600">{user.role}</span>
+            </span>
             <SignOutButton />
           </div>
         </div>
       </header>
-
-      <main className="container-custom py-8">
-        <div className="mb-6">
-          <p className="text-xs font-bold uppercase tracking-wider text-primary-600">{user.role}</p>
-          <h1 className="mt-1 text-2xl font-extrabold text-slate-900">{title}</h1>
-          <p className="mt-1 text-sm text-slate-600">{subtitle}</p>
-        </div>
-        <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
-          <p className="text-sm text-slate-700">
-            Signed in as <span className="font-semibold">{user.name}</span> ({user.email})
-          </p>
-          {children}
-        </div>
-      </main>
+      {nav && nav.length > 0 && <DashboardNav items={nav} />}
+      <main className="container-custom py-8">{children}</main>
     </div>
   );
 }

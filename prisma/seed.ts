@@ -1,4 +1,4 @@
-import { PrismaClient, Board, PlanType, TutorStatus, UserRole } from '@prisma/client'
+import { PrismaClient, Board, PlanType, TutorStatus, UserRole, DemoStatus } from '@prisma/client'
 import bcrypt from 'bcryptjs'
 import { createClient } from '@supabase/supabase-js'
 import { fallbackFaqs, fallbackReviews, fallbackSubjects, fallbackTutors } from '../lib/fallback-data'
@@ -104,6 +104,7 @@ async function main() {
       create: { email, name: t.name, password: passwordHash, role: UserRole.TUTOR },
     })
 
+    const homeArea = areas.find((a) => a.name === t.areas[0])
     const profile = await prisma.tutorProfile.upsert({
       where: { userId: user.id },
       update: {
@@ -113,6 +114,9 @@ async function main() {
         experience: t.experience,
         rating: t.rating,
         teachingMode: t.mode,
+        latitude: homeArea?.latitude ?? null,
+        longitude: homeArea?.longitude ?? null,
+        availability: 'Mon-Fri 5pm-8pm, Sat 10am-1pm',
         status: TutorStatus.VERIFIED,
         backgroundVerified: true,
       },
@@ -126,6 +130,10 @@ async function main() {
         rating: t.rating,
         qualification: 'M.Sc, B.Ed',
         teachingMode: t.mode,
+        latitude: homeArea?.latitude ?? null,
+        longitude: homeArea?.longitude ?? null,
+        serviceRadius: 12,
+        availability: 'Mon-Fri 5pm-8pm, Sat 10am-1pm',
         status: TutorStatus.VERIFIED,
         backgroundVerified: true,
         totalClasses: t.experience * 40,
@@ -222,6 +230,183 @@ async function main() {
 
   await prisma.pricingPlan.deleteMany({})
   await prisma.pricingPlan.createMany({ data: pricingRows })
+
+  // ---------- Demo parent: student, enquiries, booking, classes, payments ----------
+  console.log('👨‍👩‍👦 Seeding demo parent data...')
+  const parentEmail = 'parent1@bangaloretuitionhub.com'
+  const parentHash = await bcrypt.hash('parent123', 10)
+  const parentUser = await prisma.user.upsert({
+    where: { email: parentEmail },
+    update: { name: 'Priya Sharma', role: UserRole.PARENT },
+    create: { email: parentEmail, name: 'Priya Sharma', phone: '9876543210', password: parentHash, role: UserRole.PARENT },
+  })
+  await ensureAuthUser(parentEmail, 'parent123', 'PARENT', 'Priya Sharma', '9876543210')
+
+  const parentProfile = await prisma.parentProfile.upsert({
+    where: { userId: parentUser.id },
+    update: {},
+    create: {
+      userId: parentUser.id,
+      area: 'Whitefield',
+      city: 'Bangalore',
+      pincode: '560066',
+      latitude: 12.9698,
+      longitude: 77.75,
+    },
+  })
+
+  const student = await prisma.student.upsert({
+    where: { id: 'seed-student-1' },
+    update: {},
+    create: {
+      id: 'seed-student-1',
+      parentId: parentProfile.id,
+      name: 'Aarav Sharma',
+      class: '10',
+      board: Board.CBSE,
+      subjects: ['Mathematics Tuition', 'Science Tuition'],
+    },
+  })
+
+  const day = 86400000
+  const dateOnly = (offset: number) => new Date(new Date(Date.now() + offset * day).toISOString().split('T')[0])
+
+  // Enquiry 1: demo completed, ready for the parent to confirm and book a plan.
+  const enquiry1 = await prisma.enquiry.upsert({
+    where: { id: 'seed-enquiry-1' },
+    update: { status: 'matched' },
+    create: {
+      id: 'seed-enquiry-1',
+      parentId: parentProfile.id,
+      studentId: student.id,
+      class: '10',
+      board: Board.CBSE,
+      subjects: ['Mathematics Tuition'],
+      area: 'Whitefield',
+      preferredDays: ['Monday', 'Wednesday', 'Friday'],
+      preferredTime: '5pm-7pm',
+      mode: 'home',
+      status: 'matched',
+      notes: 'Needs help with algebra and geometry.',
+    },
+  })
+  await prisma.enquiryTutorMatch.upsert({
+    where: { enquiryId_tutorId: { enquiryId: enquiry1.id, tutorId: tutorIds[0] } },
+    update: {},
+    create: {
+      enquiryId: enquiry1.id,
+      tutorId: tutorIds[0],
+      demoStatus: DemoStatus.COMPLETED,
+      demoDate: dateOnly(-2),
+      demoTime: '5:00 PM',
+      demoNotes: 'Demo class done. Parent is happy with the teaching.',
+    },
+  })
+
+  // Enquiry 2: open, so the admin can try tutor matching.
+  await prisma.enquiry.upsert({
+    where: { id: 'seed-enquiry-2' },
+    update: { status: 'open' },
+    create: {
+      id: 'seed-enquiry-2',
+      parentId: parentProfile.id,
+      studentId: student.id,
+      class: '10',
+      board: Board.ICSE,
+      subjects: ['Science Tuition', 'Chemistry Tuition'],
+      area: 'Indiranagar',
+      preferredDays: ['Tuesday', 'Thursday'],
+      preferredTime: '6pm-7pm',
+      mode: 'home',
+      status: 'open',
+      notes: 'Looking for a Chemistry tutor near Indiranagar.',
+    },
+  })
+
+  // Active booking with classes and payments.
+  await prisma.booking.upsert({
+    where: { id: 'seed-booking-1' },
+    update: {},
+    create: {
+      id: 'seed-booking-1',
+      parentId: parentProfile.id,
+      studentId: student.id,
+      tutorId: tutorIds[0],
+      plan: PlanType.ADVANCE,
+      subjects: ['Mathematics Tuition'],
+      daysPerWeek: 3,
+      hoursPerClass: 1,
+      monthlyFee: 7000,
+      startDate: dateOnly(-21),
+      status: 'active',
+      mode: 'home',
+    },
+  })
+
+  const classSeed = [
+    { offset: -16, status: 'completed', topics: ['Quadratic equations'], notes: 'Good progress. Needs practice on word problems.' },
+    { offset: -14, status: 'completed', topics: ['Arithmetic progression'], notes: 'Solved 15 questions in class.' },
+    { offset: -9, status: 'completed', topics: ['Coordinate geometry'], notes: 'Clear on distance formula.' },
+    { offset: -7, status: 'completed', topics: ['Trigonometry basics'], notes: 'Revise sin/cos values at home.' },
+    { offset: 1, status: 'scheduled', topics: [], notes: null },
+    { offset: 3, status: 'scheduled', topics: [], notes: null },
+    { offset: 5, status: 'scheduled', topics: [], notes: null },
+    { offset: 8, status: 'scheduled', topics: [], notes: null },
+    { offset: 10, status: 'scheduled', topics: [], notes: null },
+    { offset: 12, status: 'scheduled', topics: [], notes: null },
+  ]
+
+  for (let i = 0; i < classSeed.length; i++) {
+    const c = classSeed[i]
+    await prisma.class.upsert({
+      where: { id: `seed-class-${i + 1}` },
+      update: {},
+      create: {
+        id: `seed-class-${i + 1}`,
+        bookingId: 'seed-booking-1',
+        studentId: student.id,
+        tutorId: tutorIds[0],
+        date: dateOnly(c.offset),
+        startTime: '17:00',
+        endTime: '18:00',
+        subject: 'Mathematics Tuition',
+        status: c.status,
+        topics: c.topics,
+        notes: c.notes,
+      },
+    })
+  }
+
+  const now = new Date()
+  const thisMonth = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`
+  const lastMonthDate = new Date(now.getFullYear(), now.getMonth() - 1, 1)
+  const lastMonth = `${lastMonthDate.getFullYear()}-${String(lastMonthDate.getMonth() + 1).padStart(2, '0')}`
+
+  await prisma.payment.upsert({
+    where: { id: 'seed-payment-1' },
+    update: {},
+    create: {
+      id: 'seed-payment-1',
+      bookingId: 'seed-booking-1',
+      amount: 7000,
+      month: lastMonth,
+      status: 'paid',
+      paymentMethod: 'UPI',
+      transactionId: 'SEEDPAY0001',
+      paidAt: new Date(now.getFullYear(), now.getMonth() - 1, 5),
+    },
+  })
+  await prisma.payment.upsert({
+    where: { id: 'seed-payment-2' },
+    update: {},
+    create: {
+      id: 'seed-payment-2',
+      bookingId: 'seed-booking-1',
+      amount: 7000,
+      month: thisMonth,
+      status: 'pending',
+    },
+  })
 
   console.log('✅ Seed completed successfully!')
   console.log(`   Areas: ${areas.length}, Subjects: ${subjects.length}, FAQs: ${fallbackFaqs.length}, Tutors: ${tutorIds.length}, Reviews: ${fallbackReviews.length}, Pricing plans: ${pricingRows.length}`)
