@@ -1,0 +1,413 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum UserRole {
+  PARENT
+  TUTOR
+  ADMIN
+}
+
+enum Board {
+  CBSE
+  ICSE
+  IGCSE
+  IB
+  STATE_BOARD
+  NIOS
+}
+
+enum TutorStatus {
+  PENDING
+  VERIFIED
+  REJECTED
+}
+
+enum DemoStatus {
+  REQUESTED
+  SCHEDULED
+  COMPLETED
+  CANCELLED
+}
+
+enum PlanType {
+  FOUNDATION
+  ADVANCE
+  ELITE
+}
+
+model User {
+  id            String    @id @default(cuid())
+  email         String    @unique
+  password      String
+  name          String
+  phone         String?
+  role          UserRole  @default(PARENT)
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+  
+  // Relations
+  parentProfile ParentProfile?
+  tutorProfile  TutorProfile?
+  
+  @@map("users")
+}
+
+model ParentProfile {
+  id              String    @id @default(cuid())
+  userId          String    @unique
+  user            User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  address         String?
+  area            String?
+  areaId          String?
+  areaData        Area?     @relation(fields: [areaId], references: [id])
+  city            String    @default("Bangalore")
+  pincode         String?
+  latitude        Float?
+  longitude       Float?
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+  
+  // Relations
+  students        Student[]
+  enquiries       Enquiry[]
+  bookings        Booking[]
+  
+  @@index([area])
+  @@index([areaId])
+  @@map("parent_profiles")
+}
+
+model Student {
+  id              String    @id @default(cuid())
+  parentId        String
+  parent          ParentProfile @relation(fields: [parentId], references: [id], onDelete: Cascade)
+  name            String
+  class           String
+  board           Board
+  subjects        String[]  // Array of subjects
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+  
+  // Relations
+  enquiries       Enquiry[]
+  bookings        Booking[]
+  classes         Class[]
+  
+  @@index([parentId])
+  @@index([board])
+  @@map("students")
+}
+
+model TutorProfile {
+  id                  String        @id @default(cuid())
+  userId              String        @unique
+  user                User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  bio                 String?
+  experience          Int           @default(0) // Years of experience
+  qualification       String?
+  subjects            String[]      // Array of subjects
+  boards              Board[]       // Array of boards
+  areas               String[]      // Areas they can teach in
+  latitude            Float?
+  longitude           Float?
+  serviceRadius       Float         @default(10) // km radius they can travel
+  status              TutorStatus   @default(PENDING)
+  rating              Float         @default(0)
+  totalClasses        Int           @default(0)
+  totalReviews        Int           @default(0)
+  profileImage        String?
+  teachingMode        String        @default("home") // home, online, both
+  govIdType           String?       // Aadhaar, PAN, etc.
+  govIdNumber         String?
+  govIdVerified       Boolean       @default(false)
+  backgroundVerified  Boolean       @default(false)
+  agreementSigned     Boolean       @default(false)
+  agreementDate       DateTime?
+  createdAt           DateTime      @default(now())
+  updatedAt           DateTime      @updatedAt
+  
+  // Relations
+  enquiryMatches      EnquiryTutorMatch[]
+  bookings            Booking[]
+  classes             Class[]
+  reviews             Review[]
+  areaAssignments     TutorArea[]
+  
+  @@index([status])
+  @@index([rating])
+  @@index([experience])
+  @@map("tutor_profiles")
+}
+
+model Enquiry {
+  id              String    @id @default(cuid())
+  parentId        String
+  parent          ParentProfile @relation(fields: [parentId], references: [id], onDelete: Cascade)
+  studentId       String?
+  student         Student?  @relation(fields: [studentId], references: [id])
+  class           String
+  board           Board
+  subjects        String[]
+  area            String
+  areaId          String?
+  areaData        Area?     @relation(fields: [areaId], references: [id])
+  preferredDays   String[]  // Array like ["Monday", "Wednesday", "Friday"]
+  preferredTime   String?
+  mode            String    @default("home") // home or online
+  status          String    @default("open") // open, matched, closed
+  notes           String?
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+  
+  // Relations
+  tutorMatches    EnquiryTutorMatch[]
+  
+  @@index([status])
+  @@index([board])
+  @@index([area])
+  @@index([areaId])
+  @@index([createdAt])
+  @@map("enquiries")
+}
+
+model EnquiryTutorMatch {
+  id              String      @id @default(cuid())
+  enquiryId       String
+  enquiry         Enquiry     @relation(fields: [enquiryId], references: [id], onDelete: Cascade)
+  tutorId         String
+  tutor           TutorProfile @relation(fields: [tutorId], references: [id], onDelete: Cascade)
+  demoStatus      DemoStatus  @default(REQUESTED)
+  demoDate        DateTime?
+  demoTime        String?
+  demoNotes       String?
+  confirmed       Boolean     @default(false)
+  createdAt       DateTime    @default(now())
+  updatedAt       DateTime    @updatedAt
+  
+  @@unique([enquiryId, tutorId])
+  @@map("enquiry_tutor_matches")
+}
+
+model Booking {
+  id              String        @id @default(cuid())
+  parentId        String
+  parent          ParentProfile @relation(fields: [parentId], references: [id])
+  studentId       String
+  student         Student       @relation(fields: [studentId], references: [id])
+  tutorId         String
+  tutor           TutorProfile  @relation(fields: [tutorId], references: [id])
+  plan            PlanType
+  subjects        String[]
+  daysPerWeek     Int           // 3 or 5
+  hoursPerClass   Float         // 1 or 2
+  monthlyFee      Float
+  startDate       DateTime
+  endDate         DateTime?
+  status          String        @default("active") // active, paused, completed, cancelled
+  mode            String        @default("home") // home or online
+  createdAt       DateTime      @default(now())
+  updatedAt       DateTime      @updatedAt
+  
+  // Relations
+  classes         Class[]
+  payments        Payment[]
+  
+  @@map("bookings")
+}
+
+model Class {
+  id              String    @id @default(cuid())
+  bookingId       String
+  booking         Booking   @relation(fields: [bookingId], references: [id])
+  studentId       String
+  student         Student   @relation(fields: [studentId], references: [id])
+  tutorId         String
+  tutor           TutorProfile @relation(fields: [tutorId], references: [id])
+  date            DateTime
+  startTime       String
+  endTime         String
+  subject         String
+  topics          String[]
+  status          String    @default("scheduled") // scheduled, completed, cancelled
+  notes           String?
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+  
+  @@map("classes")
+}
+
+model Payment {
+  id              String    @id @default(cuid())
+  bookingId       String
+  booking         Booking   @relation(fields: [bookingId], references: [id])
+  amount          Float
+  month           String    // e.g., "2024-01"
+  status          String    @default("pending") // pending, paid, failed
+  paymentMethod   String?
+  transactionId   String?
+  paidAt          DateTime?
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+  
+  @@map("payments")
+}
+
+model Review {
+  id              String        @id @default(cuid())
+  tutorId         String
+  tutor           TutorProfile  @relation(fields: [tutorId], references: [id])
+  reviewerName    String
+  reviewerRole    String        // parent or student
+  class           String?
+  board           Board?
+  subject         String?
+  area            String?
+  rating          Int           // 1-5
+  comment         String
+  featured        Boolean       @default(false)
+  createdAt       DateTime      @default(now())
+  updatedAt       DateTime      @updatedAt
+  
+  @@map("reviews")
+}
+
+model Subject {
+  id              String    @id @default(cuid())
+  name            String    @unique
+  slug            String    @unique
+  description     String?
+  icon            String?
+  category        String    @default("school") // school or commerce
+  order           Int       @default(0)
+  topics          String[]  // Array of topics covered
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+  
+  @@map("subjects")
+}
+
+model PricingPlan {
+  id              String    @id @default(cuid())
+  class           String    // e.g., "10"
+  board           Board
+  plan            PlanType
+  mode            String    // home or online
+  daysPerWeek     Int       // 3 or 5
+  hoursPerClass   Float     // 1 or 2
+  baseFee         Float
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+  
+  @@unique([class, board, plan, mode, daysPerWeek, hoursPerClass])
+  @@map("pricing_plans")
+}
+
+model Area {
+  id              String    @id @default(cuid())
+  name            String    @unique
+  slug            String    @unique
+  city            String    @default("Bangalore")
+  latitude        Float?
+  longitude       Float?
+  zipCodes        String[]  // Array of pin codes
+  description     String?   // SEO content
+  metaTitle       String?
+  metaDescription String?
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+  
+  // Relations
+  tutorAreas      TutorArea[]
+  parentProfiles  ParentProfile[]
+  enquiries       Enquiry[]
+  
+  @@index([slug])
+  @@map("areas")
+}
+
+model TutorArea {
+  id              String        @id @default(cuid())
+  tutorId         String
+  tutor           TutorProfile  @relation(fields: [tutorId], references: [id], onDelete: Cascade)
+  areaId          String
+  area            Area          @relation(fields: [areaId], references: [id], onDelete: Cascade)
+  createdAt       DateTime      @default(now())
+  
+  @@unique([tutorId, areaId])
+  @@map("tutor_areas")
+}
+
+model Notification {
+  id              String    @id @default(cuid())
+  userId          String
+  type            String    // enquiry, demo, booking, payment, etc.
+  title           String
+  message         String
+  link            String?
+  read            Boolean   @default(false)
+  createdAt       DateTime  @default(now())
+  
+  @@index([userId, read])
+  @@index([createdAt])
+  @@map("notifications")
+}
+
+model AdminLog {
+  id              String    @id @default(cuid())
+  adminId         String
+  action          String    // e.g., "verified_tutor", "rejected_enquiry"
+  entityType      String    // e.g., "tutor", "enquiry", "booking"
+  entityId        String
+  details         String?   // JSON string with additional details
+  createdAt       DateTime  @default(now())
+  
+  @@index([adminId])
+  @@index([entityType, entityId])
+  @@index([createdAt])
+  @@map("admin_logs")
+}
+
+model Content {
+  id              String    @id @default(cuid())
+  type            String    // blog, guide, subject-page, area-page
+  title           String
+  slug            String    @unique
+  excerpt         String?
+  content         String    // Rich text or markdown
+  author          String?
+  metaTitle       String?
+  metaDescription String?
+  ogImage         String?
+  keywords        String[]
+  published       Boolean   @default(false)
+  publishedAt     DateTime?
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+  
+  @@index([slug])
+  @@index([type, published])
+  @@map("contents")
+}
+
+model FAQ {
+  id              String    @id @default(cuid())
+  question        String
+  answer          String
+  category        String    // general, pricing, tutors, parents, etc.
+  order           Int       @default(0)
+  published       Boolean   @default(true)
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+  
+  @@index([category, order])
+  @@map("faqs")
+}
