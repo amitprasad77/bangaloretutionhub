@@ -26,10 +26,10 @@ export default function CtaBanner() {
                 Enquire Now <ArrowRight className="h-5 w-5" />
               </Link>
               <a
-                href="tel:+918904457689"
+                href="tel:+916201167558"
                 className="inline-flex items-center justify-center gap-2 rounded-xl border border-white/25 bg-white/10 px-7 py-4 font-semibold text-white transition hover:bg-white/20"
               >
-                <Phone className="h-5 w-5" /> +91 89044 57689
+                <Phone className="h-5 w-5" /> +91 62011 67558
               </a>
             </div>
           </div>

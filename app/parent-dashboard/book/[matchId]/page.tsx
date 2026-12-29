@@ -50,7 +50,7 @@ export default async function BookTutorPage({ params }: { params: { matchId: str
   if (schedules.length === 0 || plans.length === 0) {
     return (
       <div className="rounded-xl border border-dashed border-slate-300 bg-white p-6 text-sm text-slate-600">
-        No pricing plans are set for this class and board yet. Please contact us at +91 89044 57689.
+        No pricing plans are set for this class and board yet. Please contact us at +91 62011 67558.
       </div>
     );
   }

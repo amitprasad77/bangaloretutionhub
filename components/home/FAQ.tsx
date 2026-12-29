@@ -52,11 +52,11 @@ export default function FAQ({ faqs }: { faqs: FaqItem[] }) {
         <div className="mt-10 text-center">
           <p className="mb-4 text-slate-600">Still have questions?</p>
           <a
-            href="tel:+918904457689"
+            href="tel:+916201167558"
             className="inline-flex items-center gap-2 rounded-xl bg-primary-900 px-7 py-3.5 font-bold text-white transition hover:bg-primary-800"
           >
             <Phone className="h-5 w-5 text-accent-400" />
-            Call Us: +91 89044 57689
+            Call Us: +91 62011 67558
           </a>
         </div>
       </div>

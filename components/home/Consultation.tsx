@@ -17,7 +17,7 @@ export default function Consultation() {
 
           <div className="grid gap-4 p-8 sm:grid-cols-2 md:col-span-7 md:items-center">
             <a
-              href="tel:+918904457689"
+              href="tel:+916201167558"
               className="flex items-start gap-3 rounded-2xl border border-primary-100 p-4 transition hover:border-primary-300 hover:bg-primary-50"
             >
               <span className="flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-xl bg-primary-100 text-primary-700">
@@ -27,8 +27,8 @@ export default function Consultation() {
                 <span className="block text-xs font-semibold uppercase tracking-wide text-slate-500">
                   Call / WhatsApp
                 </span>
-                <span className="block font-bold text-primary-950">+91 89044 57689</span>
-                <span className="block font-bold text-primary-950">+91 90411 57689</span>
+                <span className="block font-bold text-primary-950">+91 62011 67558</span>
+                <span className="block font-bold text-primary-950">+91 75258 64470</span>
               </span>
             </a>
 
@@ -41,7 +41,7 @@ export default function Consultation() {
                   Email Address
                 </span>
                 <span className="block break-all font-bold text-primary-950">
-                  info@bangaloretuitionhub.com
+                  bangaloretuitionhub@gmail.com
                 </span>
               </span>
             </div>

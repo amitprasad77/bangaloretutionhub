@@ -277,7 +277,7 @@ export default async function TutorProfilePage({ params }: Params) {
                   Request demo class
                 </ButtonLink>
                 <p className="mt-3 text-center text-xs text-slate-500">
-                  Or call <a href="tel:+918904457689" className="font-semibold text-primary-700">+91 89044 57689</a>
+                  Or call <a href="tel:+916201167558" className="font-semibold text-primary-700">+91 62011 67558</a>
                 </p>
               </CardContent>
             </Card>

@@ -63,12 +63,12 @@ export default function Footer() {
               </li>
               <li className="flex items-center gap-2">
                 <Phone className="h-4 w-4 flex-shrink-0 text-accent-400" />
-                <a href="tel:+918904457689" className="hover:text-white">+91 89044 57689</a>
+                <a href="tel:+916201167558" className="hover:text-white">+91 62011 67558</a>
               </li>
               <li className="flex items-center gap-2">
                 <Mail className="h-4 w-4 flex-shrink-0 text-accent-400" />
-                <a href="mailto:info@bangaloretuitionhub.com" className="hover:text-white">
-                  info@bangaloretuitionhub.com
+                <a href="mailto:bangaloretuitionhub@gmail.com" className="hover:text-white">
+                  bangaloretuitionhub@gmail.com
                 </a>
               </li>
             </ul>

@@ -40,7 +40,7 @@ SUPABASE_SERVICE_ROLE_KEY=eyJhbGciOi... (copy from Supabase dashboard)
 DATABASE_URL=postgresql://postgres.xggcoetorybokwdjjvlc:Amitprasad%401072@aws-0-eu-west-1.pooler.supabase.com:5432/postgres
 
 # Admin
-ADMIN_EMAIL=admin@bangaloretuitionhub.com
+ADMIN_EMAIL=bangaloretuitionhub@gmail.com
 ADMIN_PASSWORD=Adminpass123
 
 # App URL (use your Vercel URL after first deployment)

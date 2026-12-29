@@ -66,11 +66,11 @@ export default function Header() {
 
         <div className="hidden items-center gap-3 md:flex">
           <a
-            href="tel:+918904457689"
+            href="tel:+916201167558"
             className="flex items-center gap-2 text-sm font-semibold text-primary-700 hover:text-primary-900"
           >
             <Phone className="h-4 w-4" />
-            <span className="hidden xl:inline">+91 89044 57689</span>
+            <span className="hidden xl:inline">+91 62011 67558</span>
           </a>
 
           {!loading && user ? (
@@ -151,11 +151,11 @@ export default function Header() {
             ))}
             <div className="mt-2 flex flex-col gap-3 border-t border-slate-100 pt-4">
               <a
-                href="tel:+918904457689"
+                href="tel:+916201167558"
                 className="flex items-center gap-2 font-semibold text-primary-700"
               >
                 <Phone className="h-4 w-4" />
-                +91 89044 57689
+                +91 62011 67558
               </a>
               {!loading && user ? (
                 <>

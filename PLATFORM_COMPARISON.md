@@ -205,7 +205,7 @@ Saraswati has WhatsApp button/link prominently displayed.
 **Quick Fix:**
 Add WhatsApp link to Header:
 ```tsx
-<a href="https://wa.me/918904457689" className="...">
+<a href="https://wa.me/916201167558" className="...">
   <WhatsApp icon /> Contact on WhatsApp
 </a>
 ```
