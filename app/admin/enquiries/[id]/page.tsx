@@ -25,8 +25,6 @@ export default async function AdminEnquiryDetailPage({ params }: { params: { id:
   const enquiry = await prisma.enquiry.findUnique({
     where: { id: params.id },
     include: {
-      parent: { include: { user: { select: { name: true, email: true, phone: true } } } },
-      student: true,
       areaData: true,
       tutorMatches: {
         include: { tutor: { include: { user: { select: { name: true } } } } },
@@ -68,7 +66,7 @@ export default async function AdminEnquiryDetailPage({ params }: { params: { id:
           <ArrowLeft className="h-4 w-4" /> All enquiries
         </Link>
         <h1 className="mt-2 text-2xl font-extrabold text-slate-900">
-          Enquiry · {enquiry.studentName ?? enquiry.student?.name ?? enquiry.parentName ?? enquiry.parent?.user.name ?? "Parent"}
+          Enquiry · {enquiry.studentName ?? enquiry.parentName ?? "Parent"}
         </h1>
         <p className="mt-1 text-sm text-slate-600">
           Class {enquiry.class} {BOARD_LABELS[enquiry.board] ?? enquiry.board} · {enquiry.subjects.join(", ")} ·{" "}
@@ -82,10 +80,10 @@ export default async function AdminEnquiryDetailPage({ params }: { params: { id:
             <h2 className="text-lg font-bold text-slate-900">Student requirements</h2>
             <dl className="mt-3 grid grid-cols-1 gap-x-6 gap-y-2 text-sm sm:grid-cols-2">
               {[
-                ["Parent", enquiry.parentName ?? enquiry.parent?.user.name ?? "-"],
-                ["Phone", enquiry.parentPhone ?? enquiry.parent?.user.phone ?? "-"],
-                ["Email", enquiry.parentEmail ?? enquiry.parent?.user.email ?? "-"],
-                ["Student", enquiry.studentName ?? enquiry.student?.name ?? "-"],
+                ["Parent", enquiry.parentName ?? "-"],
+                ["Phone", enquiry.parentPhone ?? "-"],
+                ["Email", enquiry.parentEmail ?? "-"],
+                ["Student", enquiry.studentName ?? "-"],
                 ["Class", `Class ${enquiry.class}`],
                 ["Board", BOARD_LABELS[enquiry.board] ?? enquiry.board],
                 ["Subjects", enquiry.subjects.join(", ")],

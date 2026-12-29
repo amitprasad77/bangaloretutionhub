@@ -16,17 +16,15 @@ const statusStyles: Record<string, string> = {
 };
 
 export default async function AdminOverviewPage() {
-  const [openEnq, matchedEnq, activeBookings, pendingTutors, verifiedTutors, recentEnquiries, pendingList] =
+  const [openEnq, matchedEnq, pendingTutors, verifiedTutors, recentEnquiries, pendingList] =
     await Promise.all([
       prisma.enquiry.count({ where: { status: "open" } }),
       prisma.enquiry.count({ where: { status: "matched" } }),
-      prisma.booking.count({ where: { status: "active" } }),
       prisma.tutorProfile.count({ where: { status: "PENDING" } }),
       prisma.tutorProfile.count({ where: { status: "VERIFIED" } }),
       prisma.enquiry.findMany({
         orderBy: { createdAt: "desc" },
         take: 5,
-        include: { parent: { include: { user: { select: { name: true } } } } },
       }),
       prisma.tutorProfile.findMany({
         where: { status: "PENDING" },
@@ -38,8 +36,7 @@ export default async function AdminOverviewPage() {
   const stats = [
     { label: "Open enquiries", value: openEnq, href: "/admin/enquiries?status=open" },
     { label: "Matched enquiries", value: matchedEnq, href: "/admin/enquiries?status=matched" },
-    { label: "Active bookings", value: activeBookings, href: "/admin/bookings" },
-    { label: "Verified tutors", value: verifiedTutors, href: "/admin/enquiries" },
+    { label: "Verified tutors", value: verifiedTutors, href: "/admin/tutors?status=verified" },
     { label: "Tutors waiting for review", value: pendingTutors, href: "/admin#pending-tutors" },
   ];
 
@@ -47,7 +44,7 @@ export default async function AdminOverviewPage() {
     <div className="space-y-6">
       <div>
         <h1 className="text-2xl font-extrabold text-slate-900">Admin panel</h1>
-        <p className="mt-1 text-sm text-slate-600">Manage enquiries, tutor matching and bookings.</p>
+        <p className="mt-1 text-sm text-slate-600">Manage enquiries, tutor matching and tutors.</p>
       </div>
 
       <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5">
@@ -79,7 +76,7 @@ export default async function AdminOverviewPage() {
                 <li key={e.id} className="flex items-center justify-between gap-3 py-3">
                   <div>
                     <Link href={`/admin/enquiries/${e.id}`} className="text-sm font-semibold text-slate-900 hover:text-primary-700">
-                      {e.parentName ?? e.parent?.user.name ?? "Parent"} · Class {e.class} {e.board}
+                      {e.parentName ?? "Parent"} · Class {e.class} {e.board}
                     </Link>
                     <p className="text-xs text-slate-500">
                       {e.subjects.join(", ")} · {e.area} · {formatDate(e.createdAt)}

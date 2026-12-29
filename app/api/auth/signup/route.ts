@@ -82,9 +82,7 @@ export async function POST(request: Request) {
         name,
         phone,
         role,
-        ...(role === "TUTOR"
-          ? { tutorProfile: { create: {} } }
-          : { parentProfile: { create: {} } }),
+        tutorProfile: { create: {} },
       },
     });
   } catch (error) {

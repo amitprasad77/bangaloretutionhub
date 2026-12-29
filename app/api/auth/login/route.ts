@@ -30,7 +30,13 @@ export async function POST(request: Request) {
   }
 
   const dbUser = await prisma.user.findUnique({ where: { email } });
-  const role = dbUser?.role ?? (data.session.user.app_metadata?.role as string) ?? "PARENT";
+  const role = dbUser?.role ?? (data.session.user.app_metadata?.role as string) ?? "TUTOR";
+  if (role !== "TUTOR" && role !== "ADMIN") {
+    return NextResponse.json(
+      { error: "Only tutor and admin accounts can log in. Parents do not need an account." },
+      { status: 403 }
+    );
+  }
 
   return NextResponse.json({ ok: true, redirect: dashboardPath(role) });
 }

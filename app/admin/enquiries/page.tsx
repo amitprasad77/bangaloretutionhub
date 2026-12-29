@@ -33,8 +33,6 @@ export default async function AdminEnquiriesPage({
     where: status ? { status } : undefined,
     orderBy: { createdAt: "desc" },
     include: {
-      parent: { include: { user: { select: { name: true, phone: true } } } },
-      student: true,
       tutorMatches: { select: { id: true } },
     },
   });
@@ -85,8 +83,8 @@ export default async function AdminEnquiriesPage({
                   {enquiries.map((e) => (
                     <tr key={e.id} className="hover:bg-slate-50">
                       <td className="px-4 py-3">
-                        <p className="font-semibold text-slate-900">{e.parentName ?? e.parent?.user.name ?? "Parent"}</p>
-                        <p className="text-xs text-slate-500">{e.parentPhone ?? e.parent?.user.phone ?? "-"}</p>
+                        <p className="font-semibold text-slate-900">{e.parentName ?? "Parent"}</p>
+                        <p className="text-xs text-slate-500">{e.parentPhone ?? "-"}</p>
                       </td>
                       <td className="px-4 py-3">{e.class} · {e.board}</td>
                       <td className="px-4 py-3">{e.subjects.join(", ")}</td>

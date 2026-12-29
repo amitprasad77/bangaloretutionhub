@@ -7,7 +7,7 @@ export type AppUser = {
   email: string;
   name: string;
   phone: string | null;
-  role: "PARENT" | "TUTOR" | "ADMIN";
+  role: "TUTOR" | "ADMIN";
 };
 
 /**

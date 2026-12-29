@@ -10,7 +10,7 @@ export type AuthUser = {
   email: string;
   name: string;
   phone: string | null;
-  role: "PARENT" | "TUTOR" | "ADMIN";
+  role: "TUTOR" | "ADMIN";
 };
 
 type AuthContextValue = {
@@ -41,7 +41,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
           email: session.user.email ?? "",
           name: meta.name ?? "",
           phone: meta.phone ?? null,
-          role: (session.user.app_metadata?.role as AuthUser["role"]) ?? "PARENT",
+          role: (session.user.app_metadata?.role as AuthUser["role"]) ?? "TUTOR",
         });
       } else {
         setUser(null);

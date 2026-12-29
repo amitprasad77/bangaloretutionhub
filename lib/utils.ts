@@ -12,6 +12,6 @@ export function dashboardPath(role: string): string {
     case "TUTOR":
       return "/tutor-dashboard";
     default:
-      return "/parent-dashboard";
+      return "/login";
   }
 }

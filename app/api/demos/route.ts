@@ -27,13 +27,12 @@ export async function POST(request: Request) {
   const match = await prisma.enquiryTutorMatch.findUnique({
     where: { id: data.matchId },
     include: {
-      enquiry: { include: { parent: true } },
+      enquiry: true,
       tutor: { include: { user: { select: { id: true, name: true } } } },
     },
   });
   if (!match) return NextResponse.json({ error: "Match not found." }, { status: 404 });
 
-  const isParent = user.role === "PARENT" && match.enquiry.parent?.userId === user.id;
   const isTutor = user.role === "TUTOR" && match.tutor.userId === user.id;
   const isAdmin = user.role === "ADMIN";
 
@@ -47,17 +46,10 @@ export async function POST(request: Request) {
         where: { id: match.id },
         data: { demoStatus: "COMPLETED", demoNotes: data.notes || match.demoNotes },
       });
-      await notifyUser(
-        match.enquiry.parent?.userId ?? "",
-        "demo",
-        "Demo class completed",
-        `Your demo class with ${match.tutor.user.name} is complete. Confirm the tutor and pick a plan to start classes.`,
-        `/parent-dashboard/enquiries/${match.enquiryId}`
-      );
       return NextResponse.json({ ok: true, status: "COMPLETED" });
     }
 
-    if (!isParent && !isAdmin) return NextResponse.json({ error: "Not allowed." }, { status: 403 });
+    if (!isAdmin) return NextResponse.json({ error: "Not allowed." }, { status: 403 });
 
     if (data.action === "cancel") {
       if (match.demoStatus === "COMPLETED") {
@@ -87,13 +79,13 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: "This tutor is already confirmed." }, { status: 400 });
     }
 
-    // First demo is free. A later demo for the same parent is marked as paid.
+    // First demo is free. A later demo for the same parent email is marked as paid.
     let demoPaid = match.demoPaid;
     if (match.demoDate == null) {
       const previous = await prisma.enquiryTutorMatch.count({
         where: {
           id: { not: match.id },
-          enquiry: { parentId: match.enquiry.parentId },
+          enquiry: { parentEmail: match.enquiry.parentEmail },
           demoDate: { not: null },
           demoStatus: { in: ["SCHEDULED", "COMPLETED"] },
         },

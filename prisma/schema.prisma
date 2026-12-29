@@ -11,7 +11,6 @@ datasource db {
 }
 
 enum UserRole {
-  PARENT
   TUTOR
   ADMIN
 }
@@ -50,61 +49,14 @@ model User {
   password      String
   name          String
   phone         String?
-  role          UserRole  @default(PARENT)
+  role          UserRole  @default(TUTOR)
   createdAt     DateTime  @default(now())
   updatedAt     DateTime  @updatedAt
   
   // Relations
-  parentProfile ParentProfile?
   tutorProfile  TutorProfile?
   
   @@map("users")
-}
-
-model ParentProfile {
-  id              String    @id @default(cuid())
-  userId          String    @unique
-  user            User      @relation(fields: [userId], references: [id], onDelete: Cascade)
-  address         String?
-  area            String?
-  areaId          String?
-  areaData        Area?     @relation(fields: [areaId], references: [id])
-  city            String    @default("Bangalore")
-  pincode         String?
-  latitude        Float?
-  longitude       Float?
-  createdAt       DateTime  @default(now())
-  updatedAt       DateTime  @updatedAt
-  
-  // Relations
-  students        Student[]
-  enquiries       Enquiry[]
-  bookings        Booking[]
-  
-  @@index([area])
-  @@index([areaId])
-  @@map("parent_profiles")
-}
-
-model Student {
-  id              String    @id @default(cuid())
-  parentId        String
-  parent          ParentProfile @relation(fields: [parentId], references: [id], onDelete: Cascade)
-  name            String
-  class           String
-  board           Board
-  subjects        String[]  // Array of subjects
-  createdAt       DateTime  @default(now())
-  updatedAt       DateTime  @updatedAt
-  
-  // Relations
-  enquiries       Enquiry[]
-  bookings        Booking[]
-  classes         Class[]
-  
-  @@index([parentId])
-  @@index([board])
-  @@map("students")
 }
 
 model TutorProfile {
@@ -149,8 +101,6 @@ model TutorProfile {
   
   // Relations
   enquiryMatches      EnquiryTutorMatch[]
-  bookings            Booking[]
-  classes             Class[]
   reviews             Review[]
   areaAssignments     TutorArea[]
   
@@ -162,14 +112,10 @@ model TutorProfile {
 
 model Enquiry {
   id              String    @id @default(cuid())
-  parentId        String?
-  parent          ParentProfile? @relation(fields: [parentId], references: [id], onDelete: Cascade)
   parentName      String?
   parentPhone     String?
   parentEmail     String?
   studentName     String?
-  studentId       String?
-  student         Student?  @relation(fields: [studentId], references: [id])
   class           String
   board           Board
   subjects        String[]
@@ -212,70 +158,6 @@ model EnquiryTutorMatch {
   
   @@unique([enquiryId, tutorId])
   @@map("enquiry_tutor_matches")
-}
-
-model Booking {
-  id              String        @id @default(cuid())
-  parentId        String
-  parent          ParentProfile @relation(fields: [parentId], references: [id])
-  studentId       String
-  student         Student       @relation(fields: [studentId], references: [id])
-  tutorId         String
-  tutor           TutorProfile  @relation(fields: [tutorId], references: [id])
-  plan            PlanType
-  subjects        String[]
-  daysPerWeek     Int           // 3 or 5
-  hoursPerClass   Float         // 1 or 2
-  monthlyFee      Float
-  startDate       DateTime
-  endDate         DateTime?
-  status          String        @default("active") // active, paused, completed, cancelled
-  mode            String        @default("home") // home or online
-  createdAt       DateTime      @default(now())
-  updatedAt       DateTime      @updatedAt
-  
-  // Relations
-  classes         Class[]
-  payments        Payment[]
-  
-  @@map("bookings")
-}
-
-model Class {
-  id              String    @id @default(cuid())
-  bookingId       String
-  booking         Booking   @relation(fields: [bookingId], references: [id])
-  studentId       String
-  student         Student   @relation(fields: [studentId], references: [id])
-  tutorId         String
-  tutor           TutorProfile @relation(fields: [tutorId], references: [id])
-  date            DateTime
-  startTime       String
-  endTime         String
-  subject         String
-  topics          String[]
-  status          String    @default("scheduled") // scheduled, completed, cancelled
-  notes           String?
-  createdAt       DateTime  @default(now())
-  updatedAt       DateTime  @updatedAt
-  
-  @@map("classes")
-}
-
-model Payment {
-  id              String    @id @default(cuid())
-  bookingId       String
-  booking         Booking   @relation(fields: [bookingId], references: [id])
-  amount          Float
-  month           String    // e.g., "2024-01"
-  status          String    @default("pending") // pending, paid, failed
-  paymentMethod   String?
-  transactionId   String?
-  paidAt          DateTime?
-  createdAt       DateTime  @default(now())
-  updatedAt       DateTime  @updatedAt
-  
-  @@map("payments")
 }
 
 model Review {
@@ -344,7 +226,6 @@ model Area {
   
   // Relations
   tutorAreas      TutorArea[]
-  parentProfiles  ParentProfile[]
   enquiries       Enquiry[]
   
   @@index([slug])
