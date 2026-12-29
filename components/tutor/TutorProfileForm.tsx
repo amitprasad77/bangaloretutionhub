@@ -11,6 +11,14 @@ import { cn } from "@/lib/utils";
 
 export type TutorProfileData = {
   name: string;
+  email: string;
+  phone: string;
+  dateOfBirth: string;
+  isWorking: boolean;
+  companyName: string;
+  address: string;
+  altPhone: string;
+  altEmail: string;
   bio: string;
   qualification: string;
   experience: number;
@@ -93,6 +101,7 @@ export default function TutorProfileForm({
     boards: "",
     areas: "",
   });
+  const [isWorking, setIsWorking] = useState(profile.isWorking);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -245,8 +254,26 @@ export default function TutorProfileForm({
 
       <Card>
         <CardContent className="space-y-4 p-5">
+          <h2 className="text-lg font-bold text-slate-900">Account details</h2>
+          <div className="grid grid-cols-1 gap-4 rounded-lg bg-slate-50 p-4 sm:grid-cols-3">
+            <div>
+              <p className="text-xs font-medium uppercase tracking-wide text-slate-500">Full name</p>
+              <p className="mt-0.5 text-sm font-semibold text-slate-900">{profile.name}</p>
+            </div>
+            <div>
+              <p className="text-xs font-medium uppercase tracking-wide text-slate-500">Email</p>
+              <p className="mt-0.5 break-all text-sm font-semibold text-slate-900">{profile.email}</p>
+            </div>
+            <div>
+              <p className="text-xs font-medium uppercase tracking-wide text-slate-500">Phone</p>
+              <p className="mt-0.5 text-sm font-semibold text-slate-900">{profile.phone || "Not added"}</p>
+            </div>
+          </div>
+          <p className="text-xs text-slate-500">
+            These details come from your signup and cannot be changed here. Contact support to change them.
+          </p>
+          <input type="hidden" name="name" value={profile.name} />
           <h2 className="text-lg font-bold text-slate-900">About you</h2>
-          <FormInput label="Full name" name="name" defaultValue={profile.name} required />
           <FormTextarea
             label="Bio"
             name="bio"
@@ -269,6 +296,52 @@ export default function TutorProfileForm({
             defaultValue={profile.availability}
             placeholder="e.g. Mon-Fri 5pm-8pm, Sat 10am-1pm"
           />
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardContent className="space-y-4 p-5">
+          <h2 className="text-lg font-bold text-slate-900">Personal details</h2>
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <FormInput label="Date of birth" name="dateOfBirth" type="date" defaultValue={profile.dateOfBirth} />
+            <FormSelect
+              label="Are you currently working?"
+              name="isWorking"
+              defaultValue={profile.isWorking ? "true" : "false"}
+              onChange={(e) => setIsWorking(e.target.value === "true")}
+            >
+              <option value="false">No</option>
+              <option value="true">Yes</option>
+            </FormSelect>
+            {isWorking && (
+              <FormInput
+                label="Company name"
+                name="companyName"
+                defaultValue={profile.companyName}
+                placeholder="Where do you work?"
+              />
+            )}
+            <FormInput
+              label="Address"
+              name="address"
+              defaultValue={profile.address}
+              placeholder="Your full address"
+            />
+            <FormInput
+              label="Alternate phone number"
+              name="altPhone"
+              type="tel"
+              defaultValue={profile.altPhone}
+              placeholder="Optional second phone number"
+            />
+            <FormInput
+              label="Alternate email"
+              name="altEmail"
+              type="email"
+              defaultValue={profile.altEmail}
+              placeholder="Optional second email"
+            />
+          </div>
         </CardContent>
       </Card>
 

@@ -116,6 +116,12 @@ model TutorProfile {
   qualification       String?
   subjects            String[]      // Array of subjects
   boards              String[]      // Array of boards (standard codes or custom text)
+  dateOfBirth         DateTime?
+  isWorking           Boolean       @default(false)
+  companyName         String?
+  address             String?
+  altPhone            String?
+  altEmail            String?
   areas               String[]      // Areas they can teach in
   latitude            Float?
   longitude           Float?
