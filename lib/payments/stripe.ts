@@ -8,6 +8,7 @@
 
 export const stripe = null; // Placeholder - uncomment above when ready to use Stripe
 
+
 export interface StripePaymentIntentOptions {
   amount: number; // in rupees
   currency?: string;
