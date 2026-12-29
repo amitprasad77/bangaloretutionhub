@@ -5,7 +5,6 @@ import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 
 const PHONE_1 = { tel: "+916201167558", label: "+91 62011 67558" };
-const PHONE_2 = { tel: "+917525864470", label: "+91 75258 64470" };
 const EMAIL = "bangaloretuitionhub@gmail.com";
 
 type MenuLink = { to: string; title: string; text: string; photo?: string };
@@ -356,7 +355,7 @@ function applyTheme(theme: ThemeMode) {
   document.documentElement.classList.toggle("dark", dark);
 }
 
-function ThemeToggle({ buttonClassName }: { buttonClassName?: string }) {
+export function ThemeToggle({ buttonClassName }: { buttonClassName?: string }) {
   const [theme, setTheme] = useState<ThemeMode>("light");
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
@@ -456,6 +455,12 @@ function CityChip() {
         <div className="sh-city-list animate-fadeIn">
           <button type="button" className="is-on" onClick={() => setOpen(false)}>
             <span>Bangalore / BLR</span>
+          </button>
+          <button type="button" disabled style={{ opacity: 0.55, cursor: "not-allowed" }}>
+            <span>Uttar Pradesh (coming soon)</span>
+          </button>
+          <button type="button" disabled style={{ opacity: 0.55, cursor: "not-allowed" }}>
+            <span>Kolkata (coming soon)</span>
           </button>
         </div>
       )}
@@ -768,10 +773,6 @@ export default function Header() {
               <a href={`tel:${PHONE_1.tel}`}>
                 <PhoneIcon />
                 {PHONE_1.label}
-              </a>
-              <a href={`tel:${PHONE_2.tel}`}>
-                <PhoneIcon />
-                {PHONE_2.label}
               </a>
               <a href={`mailto:${EMAIL}`}>
                 <MailIcon />

@@ -1790,11 +1790,6 @@ const GE_CITIES = [
     whatsapp: "https://wa.me/916201167558",
     email: "bangaloretuitionhub@gmail.com",
   },
-  {
-    name: "Mumbai",
-    whatsapp: "https://wa.me/917525864470",
-    email: "bangaloretuitionhub@gmail.com",
-  },
 ];
 
 function escapeHtml(text: string) {
@@ -4137,7 +4132,7 @@ function setupContactDetails(cleanup: Cleanup[]) {
 
   const LED_META: Record<string, { led: string; led2: string }> = {
     "1": { led: "BANGALORE", led2: "" },
-    "2": { led: "MUMBAI", led2: "" },
+    "2": { led: "COMING SOON", led2: "UP & KOLKATA" },
     "3": { led: "EMAIL", led2: "WRITE TO US" },
     "4": { led: "NEW STUDENT", led2: "ENQUIRY FORM" },
     "5": { led: "PARENT", led2: "LOGIN" },

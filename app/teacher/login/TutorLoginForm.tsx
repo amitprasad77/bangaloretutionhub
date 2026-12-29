@@ -3,7 +3,8 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ArrowRight, BadgeCheck, Clock, ShieldCheck } from "lucide-react";
+import { ArrowRight, BadgeCheck, CheckCircle2, Clock, Loader2, Smartphone } from "lucide-react";
+import { ThemeToggle } from "@/components/clone/Header";
 
 type TutorProfile = {
   id: string;
@@ -60,6 +61,7 @@ export default function TutorLoginForm() {
   const [identifier, setIdentifier] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
+  const [notFound, setNotFound] = useState(false);
 
   useEffect(() => {
     if (localStorage.getItem(STORAGE_KEY)) {
@@ -70,9 +72,10 @@ export default function TutorLoginForm() {
   async function onSubmit(e: React.FormEvent) {
     e.preventDefault();
     setError("");
+    setNotFound(false);
     const value = identifier.trim();
     if (!value) {
-      setError("Enter the email or WhatsApp number you registered with.");
+      setError("Please enter the email or WhatsApp number you registered with.");
       return;
     }
     setLoading(true);
@@ -84,115 +87,208 @@ export default function TutorLoginForm() {
       });
       const data = await res.json();
       if (!res.ok) {
-        setError(data.error || "Unable to sign in. Please try again.");
+        setNotFound(res.status === 404);
+        setError(data.error || "Authentication failed. Please try again.");
         return;
       }
       localStorage.setItem(STORAGE_KEY, JSON.stringify(data.tutor as TutorProfile));
       router.push("/teacher/dashboard");
     } catch {
-      setError("Something went wrong. Please check your connection and try again.");
+      setError("Server connection failed. Please try again.");
     } finally {
       setLoading(false);
     }
   }
 
   return (
-    <main className="relative overflow-hidden bg-[radial-gradient(ellipse_at_top,#eff6ff,transparent_55%),linear-gradient(to_bottom,#f8fafc,#f1f5f9)] pb-20 pt-28 dark:bg-none dark:bg-slate-950 sm:pt-32">
-      <div className="mx-auto grid max-w-6xl gap-8 px-4 sm:px-6 lg:grid-cols-[1.05fr_1fr] lg:items-center lg:px-8">
-        <section className="hidden rounded-3xl border border-slate-200 bg-white p-8 shadow-sm dark:border-slate-800 dark:bg-slate-900 lg:block">
-          <span className="inline-flex items-center gap-2 rounded-full bg-emerald-50 px-3 py-1 text-xs font-bold uppercase tracking-wider text-emerald-700 dark:bg-emerald-500/10 dark:text-emerald-300">
-            <ShieldCheck className="h-4 w-4" /> Tutor portal
-          </span>
-          <h1 className="mt-5 text-4xl font-bold leading-tight text-slate-900 dark:text-white">
-            Sign in to your <span className="text-blue-600 dark:text-blue-400">tutor account</span>
+    <div
+      data-dashboard="true"
+      className="min-h-screen bg-slate-50 text-slate-800 dark:bg-slate-950 dark:text-slate-100 lg:grid lg:grid-cols-2"
+    >
+      <aside className="relative hidden overflow-hidden bg-gradient-to-br from-indigo-700 via-indigo-800 to-slate-950 p-12 text-white lg:flex lg:flex-col lg:justify-between">
+        <div className="pointer-events-none absolute -right-24 -top-24 h-80 w-80 rounded-full bg-white/10 blur-3xl" />
+        <div className="pointer-events-none absolute -bottom-32 -left-20 h-96 w-96 rounded-full bg-indigo-400/20 blur-3xl" />
+        <Link href="/" className="relative flex items-center gap-3">
+          <img
+            src="/logo.png"
+            alt="Bangalore Tuition Hub"
+            width={48}
+            height={48}
+            className="h-11 w-11 rounded-xl bg-white object-contain p-0.5 dark:hidden"
+          />
+          <img
+            src="/dark_theme_logo.jpeg"
+            alt="Bangalore Tuition Hub"
+            width={48}
+            height={48}
+            className="hidden h-11 w-11 rounded-xl bg-white object-contain p-0.5 dark:block"
+          />
+          <span className="text-lg font-bold">Bangalore Tuition Hub</span>
+        </Link>
+        <div className="relative max-w-md">
+          <p className="text-xs font-bold uppercase tracking-[0.2em] text-indigo-200">Tutor Portal</p>
+          <h1 className="mt-3 text-4xl font-bold leading-tight text-white">
+            Your classes and students, all in one place.
           </h1>
-          <p className="mt-4 text-base leading-relaxed text-slate-600 dark:text-slate-300">
-            Check your verification status, review your subjects and areas, and keep your teaching
-            profile up to date.
-          </p>
-          <ul className="mt-8 space-y-4 text-sm text-slate-700 dark:text-slate-200">
-            <li className="flex items-start gap-3">
-              <span className="mt-0.5 rounded-full bg-blue-50 p-2 text-blue-600 dark:bg-blue-500/10 dark:text-blue-300">
-                <BadgeCheck className="h-5 w-5" />
-              </span>
-              <span>
-                <strong className="block text-slate-900 dark:text-white">Verification status</strong>
-                See whether your profile is verified or still under review.
-              </span>
-            </li>
-            <li className="flex items-start gap-3">
-              <span className="mt-0.5 rounded-full bg-blue-50 p-2 text-blue-600 dark:bg-blue-500/10 dark:text-blue-300">
-                <Clock className="h-5 w-5" />
-              </span>
-              <span>
-                <strong className="block text-slate-900 dark:text-white">Your details at a glance</strong>
-                Subjects, boards, preferred areas and teaching mode from your registration.
-              </span>
-            </li>
+          <ul className="mt-8 space-y-4">
+            {[
+              "Mark each class as done or missed in a few taps",
+              "Track every student's monthly classes and hours",
+              "Parents see your updates straight away",
+            ].map((feature) => (
+              <li key={feature} className="flex items-start gap-3 text-sm text-indigo-100">
+                <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-emerald-300" />
+                <span>{feature}</span>
+              </li>
+            ))}
           </ul>
-          <p className="mt-8 text-sm text-slate-500 dark:text-slate-400">
-            Not registered yet?{" "}
-            <Link href="/tutor-registration" className="font-semibold text-blue-600 hover:underline dark:text-blue-400">
-              Become a tutor
-            </Link>
-          </p>
-        </section>
+        </div>
+        <p className="relative text-xs text-indigo-200/80">
+          Verified home and online tutors · Bangalore
+        </p>
+      </aside>
 
-        <section className="rounded-3xl border border-slate-200 bg-white p-6 shadow-xl shadow-slate-200/60 dark:border-slate-800 dark:bg-slate-900 dark:shadow-black/30 sm:p-8">
-          <h2 className="text-2xl font-bold text-slate-900 dark:text-white">Tutor login</h2>
-          <p className="mt-2 text-sm text-slate-600 dark:text-slate-400">
-            Use the email address or WhatsApp number you entered during tutor registration.
-          </p>
-          <form onSubmit={onSubmit} className="mt-6 space-y-4" noValidate>
-            <div>
-              <label
-                htmlFor="tutor-identifier"
-                className="mb-2 block text-sm font-semibold text-slate-800 dark:text-slate-200"
-              >
-                Email or WhatsApp number
-              </label>
-              <input
-                id="tutor-identifier"
-                name="identifier"
-                type="text"
-                autoComplete="username"
-                value={identifier}
-                onChange={(e) => setIdentifier(e.target.value)}
-                placeholder="e.g. ananya@example.com or 98765 43210"
-                className="w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-base text-slate-900 outline-none transition focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10 dark:border-slate-700 dark:bg-slate-950 dark:text-white dark:placeholder:text-slate-500"
-              />
+      <div className="flex min-h-screen flex-col px-4 py-5 sm:px-8">
+        <div className="flex items-center justify-between">
+          <Link href="/" className="flex items-center gap-2.5 lg:invisible">
+            <img
+              src="/logo.png"
+              alt="Bangalore Tuition Hub"
+              width={48}
+              height={48}
+              className="h-9 w-9 rounded-xl object-contain dark:hidden"
+            />
+            <img
+              src="/dark_theme_logo.jpeg"
+              alt="Bangalore Tuition Hub"
+              width={48}
+              height={48}
+              className="hidden h-9 w-9 rounded-xl object-contain dark:block"
+            />
+            <span className="text-sm font-bold text-slate-900 dark:text-white">
+              Bangalore Tuition Hub
+            </span>
+          </Link>
+          <ThemeToggle buttonClassName="relative flex h-9 w-9 shrink-0 sm:h-10 sm:w-10 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-600 transition hover:text-indigo-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 cursor-pointer dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300 dark:hover:text-white" />
+        </div>
+
+        <div className="flex flex-1 items-center justify-center py-10">
+          <div className="w-full max-w-sm animate-fadeIn">
+            <p className="text-xs font-bold uppercase tracking-[0.18em] text-indigo-600 dark:text-indigo-400 lg:hidden">
+              Tutor Portal
+            </p>
+            <h2 className="mt-2 text-2xl font-bold tracking-tight text-slate-900 dark:text-white sm:text-3xl lg:mt-0">
+              Tutor sign in
+            </h2>
+            <p className="mt-2 text-sm leading-relaxed text-slate-500 dark:text-slate-400">
+              Use the email or WhatsApp number you registered with.
+            </p>
+
+            <div className="mt-8">
+              <form onSubmit={onSubmit} className="space-y-4" noValidate>
+                <div>
+                  <label
+                    htmlFor="tutor-identifier"
+                    className="mb-1.5 block text-sm font-semibold text-slate-700 dark:text-slate-200"
+                  >
+                    Email or WhatsApp number
+                  </label>
+                  <div className="flex h-12 items-center rounded-xl border border-slate-300 bg-white transition focus-within:border-indigo-500 focus-within:ring-4 focus-within:ring-indigo-500/15 dark:border-slate-700 dark:bg-slate-900">
+                    <Smartphone className="ml-3.5 h-4 w-4 shrink-0 text-slate-400" />
+                    <input
+                      id="tutor-identifier"
+                      name="identifier"
+                      type="text"
+                      autoComplete="username"
+                      autoCapitalize="none"
+                      spellCheck={false}
+                      placeholder="ananya@example.com / 98765 43210"
+                      value={identifier}
+                      onChange={(e) => {
+                        setIdentifier(e.target.value);
+                        if (error) setError("");
+                        if (notFound) setNotFound(false);
+                      }}
+                      className="h-full min-w-0 flex-1 bg-transparent px-3 text-base font-medium text-slate-900 placeholder:text-sm placeholder:text-slate-400 focus:outline-none dark:text-white"
+                    />
+                  </div>
+                </div>
+
+                {error && notFound && (
+                  <div
+                    role="alert"
+                    className="rounded-xl border border-amber-200 bg-amber-50 px-3.5 py-3 text-sm text-amber-800 dark:border-amber-900/60 dark:bg-amber-950/40 dark:text-amber-200"
+                  >
+                    <p className="font-semibold">
+                      We couldn&apos;t find a tutor with these details.
+                    </p>
+                    <p className="mt-1">
+                      Check them and try again, or sign up as a new tutor. It takes about a
+                      minute.
+                    </p>
+                    <Link
+                      href="/tutor-registration"
+                      className="mt-3 inline-flex h-10 items-center gap-1.5 rounded-lg bg-amber-600 px-4 text-sm font-semibold text-white transition hover:bg-amber-700"
+                    >
+                      Sign up as a tutor <ArrowRight className="h-4 w-4" />
+                    </Link>
+                  </div>
+                )}
+
+                {error && !notFound && (
+                  <p
+                    role="alert"
+                    className="rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-sm font-medium text-rose-700 dark:border-rose-900/60 dark:bg-rose-950/40 dark:text-rose-300"
+                  >
+                    {error}
+                  </p>
+                )}
+
+                <button
+                  type="submit"
+                  disabled={loading}
+                  className="flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-indigo-600 text-sm font-semibold text-white shadow-lg shadow-indigo-600/20 transition hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-60 cursor-pointer"
+                >
+                  {loading ? (
+                    <Loader2 className="h-4 w-4 animate-spin" />
+                  ) : (
+                    <ArrowRight className="h-4 w-4" />
+                  )}
+                  {loading ? "Signing in..." : "Sign in"}
+                </button>
+
+                <p className="text-center text-xs text-slate-400 dark:text-slate-500">
+                  Need help signing in? Contact the Bangalore Tuition Hub team.
+                </p>
+              </form>
             </div>
-            {error && (
-              <div
-                role="alert"
-                className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700 dark:border-red-500/30 dark:bg-red-500/10 dark:text-red-300"
-              >
-                {error}
+
+            <div className="mt-8 border-t border-slate-200 pt-5 text-sm text-slate-500 dark:border-slate-800 dark:text-slate-400">
+              <div className="space-y-2">
+                <p>
+                  New tutor?{" "}
+                  <Link
+                    href="/tutor-registration"
+                    className="font-semibold text-indigo-600 hover:underline dark:text-indigo-400"
+                  >
+                    Sign up
+                  </Link>
+                </p>
+                <p>
+                  Are you a parent?{" "}
+                  <Link
+                    href="/parent-enquiry"
+                    className="font-semibold text-indigo-600 hover:underline dark:text-indigo-400"
+                  >
+                    Request a tutor
+                  </Link>
+                </p>
               </div>
-            )}
-            <button
-              type="submit"
-              disabled={loading}
-              className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-blue-600 px-6 py-3.5 text-base font-semibold text-white shadow-lg shadow-blue-500/20 transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-60"
-            >
-              {loading ? "Signing in..." : "Sign in"}
-              {!loading && <ArrowRight className="h-5 w-5" />}
-            </button>
-          </form>
-          <div className="mt-6 rounded-xl border border-dashed border-slate-300 bg-slate-50 p-4 text-xs leading-relaxed text-slate-600 dark:border-slate-700 dark:bg-slate-950/60 dark:text-slate-400">
-            <p className="font-semibold text-slate-800 dark:text-slate-200">Demo accounts</p>
-            <p className="mt-1">Verified tutor: <b>9876543210</b></p>
-            <p>Unverified tutor: <b>9876543211</b></p>
+            </div>
           </div>
-          <p className="mt-6 text-center text-sm text-slate-600 dark:text-slate-400">
-            New tutor?{" "}
-            <Link href="/tutor-registration" className="font-semibold text-blue-600 hover:underline dark:text-blue-400">
-              Register here
-            </Link>
-          </p>
-        </section>
+        </div>
       </div>
-    </main>
+    </div>
   );
 }
 
