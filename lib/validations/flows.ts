@@ -63,7 +63,7 @@ export const tutorProfileSchema = z.object({
   serviceRadius: z.coerce.number().min(1).max(50),
   availability: z.string().trim().max(240).optional().or(z.literal("")),
   subjects: z.array(z.string().trim().min(1)).min(1, "Pick at least one subject"),
-  boards: z.array(z.enum(BOARD_VALUES)).min(1, "Pick at least one board"),
+  boards: z.array(z.string().trim().min(1).max(60)).min(1, "Pick at least one board"),
   areas: z.array(z.string().trim().min(1)).min(1, "Pick at least one area"),
 });
 

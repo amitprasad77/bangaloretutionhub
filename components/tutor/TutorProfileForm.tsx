@@ -24,14 +24,18 @@ export type TutorProfileData = {
   areas: string[];
 };
 
+type ChipField = "subjects" | "boards" | "areas";
+
 function ChipGroup({
   options,
   selected,
   onToggle,
+  trailing,
 }: {
   options: { value: string; label: string }[];
   selected: string[];
   onToggle: (value: string) => void;
+  trailing?: React.ReactNode;
 }) {
   return (
     <div className="flex flex-wrap gap-2">
@@ -54,6 +58,7 @@ function ChipGroup({
           </button>
         );
       })}
+      {trailing}
     </div>
   );
 }
@@ -78,12 +83,83 @@ export default function TutorProfileForm({
   const [subjects, setSubjects] = useState<string[]>(profile.subjects);
   const [boards, setBoards] = useState<string[]>(profile.boards);
   const [areas, setAreas] = useState<string[]>(profile.areas);
+  const [otherOpen, setOtherOpen] = useState<Record<ChipField, boolean>>({
+    subjects: false,
+    boards: false,
+    areas: false,
+  });
+  const [otherText, setOtherText] = useState<Record<ChipField, string>>({
+    subjects: "",
+    boards: "",
+    areas: "",
+  });
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   const toggle = (list: string[], setList: (v: string[]) => void, value: string) => {
     setList(list.includes(value) ? list.filter((v) => v !== value) : [...list, value]);
   };
+
+  const customOpts = (selected: string[], options: { value: string; label: string }[]) =>
+    selected
+      .filter((v) => !options.some((o) => o.value === v))
+      .map((v) => ({ value: v, label: v }));
+
+  const addOther = (key: ChipField, list: string[], setList: (v: string[]) => void) => {
+    const value = otherText[key].trim();
+    if (!value) return;
+    if (!list.includes(value)) setList([...list, value]);
+    setOtherText((t) => ({ ...t, [key]: "" }));
+    setOtherOpen((o) => ({ ...o, [key]: false }));
+  };
+
+  const otherControl = (
+    key: ChipField,
+    list: string[],
+    setList: (v: string[]) => void,
+    placeholder: string
+  ) => (
+    <>
+      <button
+        type="button"
+        aria-pressed={otherOpen[key]}
+        onClick={() => setOtherOpen((o) => ({ ...o, [key]: !o[key] }))}
+        className={cn(
+          "rounded-full border border-dashed px-3 py-1.5 text-sm font-medium transition",
+          otherOpen[key]
+            ? "border-primary-500 bg-primary-50 text-primary-700"
+            : "border-slate-400 text-slate-600 hover:bg-slate-50"
+        )}
+      >
+        + Other
+      </button>
+      {otherOpen[key] && (
+        <div className="mt-2 flex w-full max-w-sm gap-2">
+          <input
+            autoFocus
+            value={otherText[key]}
+            onChange={(e) => setOtherText((t) => ({ ...t, [key]: e.target.value }))}
+            onKeyDown={(e) => {
+              if (e.key === "Enter") {
+                e.preventDefault();
+                addOther(key, list, setList);
+              }
+            }}
+            maxLength={60}
+            placeholder={placeholder}
+            className="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm text-slate-900 outline-none focus:border-primary-500 focus:ring-2 focus:ring-primary-100"
+          />
+          <button
+            type="button"
+            onClick={() => addOther(key, list, setList)}
+            className="rounded-lg bg-primary-600 px-3 py-1.5 text-sm font-semibold text-white hover:bg-primary-700"
+          >
+            Add
+          </button>
+        </div>
+      )}
+    </>
+  );
 
   const onPickImage = (e: React.ChangeEvent<HTMLInputElement>) => {
     const f = e.target.files?.[0] ?? null;
@@ -200,16 +276,31 @@ export default function TutorProfileForm({
         <CardContent className="space-y-5 p-5">
           <div>
             <h2 className="mb-2 text-lg font-bold text-slate-900">Subjects you teach</h2>
-            <ChipGroup options={subjectOpts} selected={subjects} onToggle={(v) => toggle(subjects, setSubjects, v)} />
+            <ChipGroup
+              options={[...subjectOpts, ...customOpts(subjects, subjectOpts)]}
+              selected={subjects}
+              onToggle={(v) => toggle(subjects, setSubjects, v)}
+              trailing={otherControl("subjects", subjects, setSubjects, "Type a subject name")}
+            />
             {subjects.length === 0 && <p className="mt-1 text-xs text-slate-500">Pick at least one subject.</p>}
           </div>
           <div>
             <h2 className="mb-2 text-lg font-bold text-slate-900">Boards</h2>
-            <ChipGroup options={boardOptions} selected={boards} onToggle={(v) => toggle(boards, setBoards, v)} />
+            <ChipGroup
+              options={[...boardOptions, ...customOpts(boards, boardOptions)]}
+              selected={boards}
+              onToggle={(v) => toggle(boards, setBoards, v)}
+              trailing={otherControl("boards", boards, setBoards, "Type a board name")}
+            />
           </div>
           <div>
             <h2 className="mb-2 text-lg font-bold text-slate-900">Areas you serve</h2>
-            <ChipGroup options={areaOpts} selected={areas} onToggle={(v) => toggle(areas, setAreas, v)} />
+            <ChipGroup
+              options={[...areaOpts, ...customOpts(areas, areaOpts)]}
+              selected={areas}
+              onToggle={(v) => toggle(areas, setAreas, v)}
+              trailing={otherControl("areas", areas, setAreas, "Type an area name")}
+            />
           </div>
         </CardContent>
       </Card>

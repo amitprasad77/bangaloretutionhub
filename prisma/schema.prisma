@@ -115,7 +115,7 @@ model TutorProfile {
   experience          Int           @default(0) // Years of experience
   qualification       String?
   subjects            String[]      // Array of subjects
-  boards              Board[]       // Array of boards
+  boards              String[]      // Array of boards (standard codes or custom text)
   areas               String[]      // Areas they can teach in
   latitude            Float?
   longitude           Float?
