@@ -59,7 +59,7 @@ export async function retrieveStripePaymentIntent(paymentIntentId: string) {
       paymentIntent: {
         id: paymentIntent.id,
         status: paymentIntent.status,
-        amount: paymentIntent.amount / 100,
+        amount: Number(paymentIntent.amount) / 100,
         currency: paymentIntent.currency,
         metadata: paymentIntent.metadata,
         created: new Date(paymentIntent.created * 1000),
@@ -117,7 +117,7 @@ export async function createStripeRefund(
       refund: {
         id: refund.id,
         paymentIntentId: refund.payment_intent as string,
-        amount: refund.amount / 100,
+        amount: Number(refund.amount) / 100,
         status: refund.status,
         reason: refund.reason,
       },

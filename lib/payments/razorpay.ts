@@ -76,7 +76,7 @@ export async function fetchRazorpayPayment(paymentId: string) {
         id: payment.id,
         orderId: payment.order_id,
         status: payment.status,
-        amount: payment.amount / 100, // Convert from paise to rupees
+        amount: Number(payment.amount) / 100, // Convert from paise to rupees
         currency: payment.currency,
         method: payment.method,
         email: payment.email,
@@ -109,7 +109,7 @@ export async function captureRazorpayPayment(paymentId: string, amount: number) 
       payment: {
         id: payment.id,
         status: payment.status,
-        amount: payment.amount / 100,
+        amount: Number(payment.amount) / 100,
       },
     };
   } catch (error) {
@@ -140,7 +140,7 @@ export async function refundRazorpayPayment(
       refund: {
         id: refund.id,
         paymentId: refund.payment_id,
-        amount: refund.amount / 100,
+        amount: Number(refund.amount) / 100,
         status: refund.status,
       },
     };
