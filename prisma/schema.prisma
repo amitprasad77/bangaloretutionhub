@@ -126,6 +126,7 @@ model TutorProfile {
   class12Marks        String?
   govIdDocument       String?
   documents           String[]      @default([])
+  isActive            Boolean       @default(true)
   areas               String[]      // Areas they can teach in
   latitude            Float?
   longitude           Float?

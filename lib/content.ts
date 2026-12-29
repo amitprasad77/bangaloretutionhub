@@ -75,7 +75,7 @@ export async function getFaqs(): Promise<FaqItem[]> {
 export async function getTutors(): Promise<TutorItem[]> {
   try {
     const rows = await prisma.tutorProfile.findMany({
-      where: { status: "VERIFIED" },
+      where: { status: "VERIFIED", isActive: true },
       include: { user: true },
       orderBy: [{ rating: "desc" }, { experience: "desc" }],
       take: 12,

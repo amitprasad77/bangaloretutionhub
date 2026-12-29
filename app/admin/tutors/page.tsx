@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { Metadata } from "next";
 import { Card, CardContent } from "@/components/ui/Card";
+import TutorActiveToggle from "@/components/admin/TutorActiveToggle";
 import { prisma } from "@/lib/prisma";
 import { formatDate } from "@/lib/format";
 import { cn } from "@/lib/utils";
@@ -77,6 +78,7 @@ export default async function AdminTutorsPage({
                     <th className="px-4 py-3">Areas</th>
                     <th className="px-4 py-3">Experience</th>
                     <th className="px-4 py-3">Status</th>
+                    <th className="px-4 py-3">Active</th>
                     <th className="px-4 py-3">Joined</th>
                     <th className="px-4 py-3" />
                   </tr>
@@ -101,6 +103,19 @@ export default async function AdminTutorsPage({
                         >
                           {t.status.toLowerCase()}
                         </span>
+                      </td>
+                      <td className="px-4 py-3">
+                        <div className="flex items-center gap-2">
+                          <span
+                            className={cn(
+                              "rounded-full px-2.5 py-0.5 text-xs font-semibold",
+                              t.isActive ? "bg-emerald-50 text-emerald-700" : "bg-slate-100 text-slate-600"
+                            )}
+                          >
+                            {t.isActive ? "Active" : "Inactive"}
+                          </span>
+                          <TutorActiveToggle tutorId={t.id} isActive={t.isActive} />
+                        </div>
                       </td>
                       <td className="px-4 py-3 text-xs text-slate-500">{formatDate(t.createdAt)}</td>
                       <td className="px-4 py-3">

@@ -30,7 +30,7 @@ export async function POST(request: Request, { params }: { params: { id: string 
   if (!enquiry) return NextResponse.json({ error: "Enquiry not found." }, { status: 404 });
 
   const tutors = await prisma.tutorProfile.findMany({
-    where: { id: { in: tutorIds }, status: "VERIFIED" },
+    where: { id: { in: tutorIds }, status: "VERIFIED", isActive: true },
     select: { id: true, userId: true },
   });
   if (tutors.length !== tutorIds.length) {

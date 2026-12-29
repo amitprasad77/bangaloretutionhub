@@ -35,7 +35,7 @@ export default async function SubjectPage({ params }: Params) {
 
   const [allTutors, faqs, otherSubjects, areas] = await Promise.all([
     prisma.tutorProfile.findMany({
-      where: { status: "VERIFIED" },
+      where: { status: "VERIFIED", isActive: true },
       include: { user: { select: { name: true } } },
       orderBy: [{ rating: "desc" }, { experience: "desc" }],
     }),

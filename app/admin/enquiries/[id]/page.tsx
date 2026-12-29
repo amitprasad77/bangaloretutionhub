@@ -37,7 +37,7 @@ export default async function AdminEnquiryDetailPage({ params }: { params: { id:
   if (!enquiry) notFound();
 
   const verifiedTutors = await prisma.tutorProfile.findMany({
-    where: { status: "VERIFIED" },
+    where: { status: "VERIFIED", isActive: true },
     include: { user: { select: { name: true } } },
   });
 

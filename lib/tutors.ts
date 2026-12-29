@@ -103,7 +103,7 @@ export async function searchTutors(params: TutorSearchParams) {
   const page = Math.max(1, params.page ?? 1);
   const perPage = params.perPage ?? TUTORS_PER_PAGE;
 
-  const where: Record<string, unknown> = { status: "VERIFIED" as const };
+  const where: Record<string, unknown> = { status: "VERIFIED" as const, isActive: true };
   if (params.subject) where.subjects = { has: params.subject };
   if (params.board) where.boards = { has: params.board };
   if (params.area) where.areas = { has: params.area };
@@ -159,7 +159,7 @@ export async function searchTutors(params: TutorSearchParams) {
 export async function getTutorFilterOptions() {
   const [areas, distinct] = await Promise.all([
     prisma.area.findMany({ orderBy: { name: "asc" }, select: { name: true } }),
-    prisma.tutorProfile.findMany({ where: { status: "VERIFIED" }, select: { subjects: true } }),
+    prisma.tutorProfile.findMany({ where: { status: "VERIFIED", isActive: true }, select: { subjects: true } }),
   ]);
 
   const subjectSet = new Set<string>();

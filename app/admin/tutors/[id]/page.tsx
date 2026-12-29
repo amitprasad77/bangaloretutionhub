@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { Card, CardContent } from "@/components/ui/Card";
 import TutorApprovalButton from "@/components/admin/TutorApprovalButton";
+import TutorActiveToggle from "@/components/admin/TutorActiveToggle";
 import { prisma } from "@/lib/prisma";
 import { formatDate } from "@/lib/format";
 import { BOARD_LABELS } from "@/lib/tutors";
@@ -44,15 +45,25 @@ export default async function AdminTutorDetailPage({ params }: { params: { id: s
             ← All tutors
           </Link>
           <h1 className="mt-1 text-2xl font-extrabold text-slate-900">{tutor.user.name}</h1>
-          <span
-            className={`mt-1 inline-block rounded-full px-2.5 py-0.5 text-xs font-semibold capitalize ${
-              statusStyles[tutor.status] ?? "bg-slate-100 text-slate-700"
-            }`}
-          >
-            {tutor.status.toLowerCase()}
-          </span>
+          <div className="mt-1 flex flex-wrap items-center gap-2">
+            <span
+              className={`inline-block rounded-full px-2.5 py-0.5 text-xs font-semibold capitalize ${
+                statusStyles[tutor.status] ?? "bg-slate-100 text-slate-700"
+              }`}
+            >
+              {tutor.status.toLowerCase()}
+            </span>
+            <span
+              className={`inline-block rounded-full px-2.5 py-0.5 text-xs font-semibold ${
+                tutor.isActive ? "bg-emerald-50 text-emerald-700" : "bg-slate-100 text-slate-600"
+              }`}
+            >
+              {tutor.isActive ? "Active" : "Inactive"}
+            </span>
+          </div>
         </div>
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
+          <TutorActiveToggle tutorId={tutor.id} isActive={tutor.isActive} />
           <TutorApprovalButton tutorId={tutor.id} status="VERIFIED" />
           <TutorApprovalButton tutorId={tutor.id} status="REJECTED" />
         </div>

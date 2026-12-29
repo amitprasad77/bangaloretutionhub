@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { getSessionUser } from "@/lib/auth/user";
 import { enquirySchema } from "@/lib/validations/flows";
-import { notifyAdmins, notifyUser } from "@/lib/notifications";
+import { notifyAdmins } from "@/lib/notifications";
 
 export async function POST(request: Request) {
   const user = await getSessionUser();
@@ -52,7 +52,7 @@ export async function POST(request: Request) {
     let requestedTutorId: string | null = null;
     if (data.requestedTutorId) {
       const tutor = await prisma.tutorProfile.findFirst({
-        where: { id: data.requestedTutorId, status: "VERIFIED" },
+        where: { id: data.requestedTutorId, status: "VERIFIED", isActive: true },
         include: { user: { select: { name: true } } },
       });
       if (tutor) {
@@ -80,30 +80,11 @@ export async function POST(request: Request) {
         preferredDays: data.preferredDays,
         preferredTime: data.preferredTime || null,
         mode: data.mode,
-        status: requestedTutorId ? "matched" : "open",
+        // No auto-matching. The admin reviews recommendations and assigns tutors.
+        status: "open",
         notes: notes || null,
       },
     });
-
-    if (requestedTutorId) {
-      const match = await prisma.enquiryTutorMatch.create({
-        data: { enquiryId: enquiry.id, tutorId: requestedTutorId },
-      });
-      const tutorRow = await prisma.tutorProfile.findUnique({
-        where: { id: requestedTutorId },
-        select: { userId: true },
-      });
-      if (tutorRow) {
-        await notifyUser(
-          tutorRow.userId,
-          "enquiry",
-          "New demo request",
-          `A parent requested a demo class with you for ${data.subjects.join(", ")} in ${data.area}.`,
-          "/tutor-dashboard"
-        );
-      }
-      void match;
-    }
 
     await notifyAdmins(
       "enquiry",

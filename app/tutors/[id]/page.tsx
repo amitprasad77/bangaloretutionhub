@@ -57,7 +57,7 @@ export default async function TutorProfilePage({ params }: Params) {
   const reviewCount = tutor.reviews.length || tutor.totalReviews;
 
   const otherTutors = await prisma.tutorProfile.findMany({
-    where: { status: "VERIFIED", id: { not: tutor.id } },
+    where: { status: "VERIFIED", isActive: true, id: { not: tutor.id } },
     include: { user: { select: { name: true } } },
     orderBy: [{ rating: "desc" }, { experience: "desc" }],
   });
