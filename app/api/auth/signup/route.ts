@@ -25,7 +25,17 @@ export async function POST(request: Request) {
 
   const { name, email, phone, password, role } = parsed.data;
 
-  const existing = await prisma.user.findUnique({ where: { email } });
+  let existing;
+  try {
+    existing = await prisma.user.findUnique({ where: { email } });
+  } catch (error) {
+    console.error("Signup DB error:", error);
+    const detail = error instanceof Error ? error.message : String(error);
+    return NextResponse.json(
+      { error: `Database error: ${detail}` },
+      { status: 500 }
+    );
+  }
   if (existing) {
     return NextResponse.json(
       { error: "An account with this email already exists. Please log in." },
@@ -34,13 +44,25 @@ export async function POST(request: Request) {
   }
 
   // 1. Create the Supabase Auth user (email confirmed so login works right away).
-  const { data: created, error: authError } = await supabaseAdmin.auth.admin.createUser({
-    email,
-    password,
-    email_confirm: true,
-    app_metadata: { role },
-    user_metadata: { name, phone },
-  });
+  let created, authError;
+  try {
+    const result = await supabaseAdmin.auth.admin.createUser({
+      email,
+      password,
+      email_confirm: true,
+      app_metadata: { role },
+      user_metadata: { name, phone },
+    });
+    created = result.data;
+    authError = result.error;
+  } catch (error) {
+    console.error("Signup auth error:", error);
+    const detail = error instanceof Error ? error.message : String(error);
+    return NextResponse.json(
+      { error: `Auth error: ${detail}` },
+      { status: 500 }
+    );
+  }
 
   if (authError || !created.user) {
     const message = authError?.message?.includes("already")
