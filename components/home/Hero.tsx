@@ -44,13 +44,13 @@ export default function Hero() {
                 <PlayCircle className="h-5 w-5" />
                 Book Demo
               </Link>
-              <Link
-                href="/parent-dashboard"
+              <a
+                href="tel:+916201167558"
                 className="inline-flex items-center justify-center gap-2 rounded-xl border border-white/20 bg-white/10 px-7 py-4 font-semibold text-white transition hover:bg-white/20"
               >
-                Parents Dashboard
+                Call +91 62011 67558
                 <ArrowRight className="h-5 w-5" />
-              </Link>
+              </a>
             </div>
           </div>
 

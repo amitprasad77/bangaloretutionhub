@@ -31,7 +31,7 @@ const items = [
 
 export default function Overview() {
   return (
-    <section className="bg-primary-950 py-16 text-white md:py-20">
+    <section id="about" className="scroll-mt-24 bg-primary-950 py-16 text-white md:py-20">
       <div className="container-custom">
         <div className="grid grid-cols-1 gap-12 lg:grid-cols-12">
           <div className="lg:col-span-4">

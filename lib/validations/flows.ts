@@ -4,6 +4,12 @@ export const BOARD_VALUES = ["CBSE", "ICSE", "IGCSE", "IB", "STATE_BOARD", "NIOS
 export const DAY_NAMES = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"] as const;
 
 export const enquirySchema = z.object({
+  parentName: z.string().trim().min(2, "Enter your name").max(80),
+  parentPhone: z
+    .string()
+    .trim()
+    .regex(/^[6-9]\d{9}$/, "Enter a valid 10-digit mobile number"),
+  parentEmail: z.string().trim().toLowerCase().email("Enter a valid email"),
   studentName: z.string().trim().min(2, "Enter the student name").max(80),
   studentClass: z.string().trim().min(1, "Select the class").max(20),
   board: z.enum(BOARD_VALUES, { errorMap: () => ({ message: "Select the board" }) }),

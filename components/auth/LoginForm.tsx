@@ -42,7 +42,7 @@ export default function LoginForm() {
     }
 
     toast.success("Welcome back!", "You are logged in.");
-    router.push(next || data.redirect || "/parent-dashboard");
+    router.push(next || data.redirect || "/tutor-dashboard");
     router.refresh();
   };
 
@@ -50,7 +50,7 @@ export default function LoginForm() {
     <Card>
       <CardHeader>
         <CardTitle>Log in</CardTitle>
-        <CardDescription>Use your parent, tutor or admin account.</CardDescription>
+        <CardDescription>Use your tutor or admin account. Parents do not need an account.</CardDescription>
       </CardHeader>
       <CardContent>
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-4" noValidate>

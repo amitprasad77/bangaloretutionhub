@@ -3,7 +3,7 @@ import type { ReviewItem } from "@/lib/types";
 
 export default function Testimonials({ reviews }: { reviews: ReviewItem[] }) {
   return (
-    <section className="bg-primary-50 py-16 md:py-20">
+    <section id="testimonials" className="scroll-mt-24 bg-primary-50 py-16 md:py-20">
       <div className="container-custom">
         <div className="mx-auto mb-12 max-w-2xl text-center">
           <p className="text-xs font-bold uppercase tracking-widest text-primary-600">Testimonials</p>

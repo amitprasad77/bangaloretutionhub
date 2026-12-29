@@ -14,7 +14,8 @@ export const signupSchema = z.object({
     .trim()
     .regex(/^[6-9]\d{9}$/, "Enter a valid 10-digit Indian mobile number"),
   password,
-  role: z.enum(["PARENT", "TUTOR"]),
+  // Accounts are for tutors only. Parents send enquiries without an account.
+  role: z.literal("TUTOR"),
 });
 
 export const loginSchema = z.object({

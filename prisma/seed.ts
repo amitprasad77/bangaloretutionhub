@@ -240,7 +240,18 @@ async function main() {
     update: { name: 'Priya Sharma', role: UserRole.PARENT },
     create: { email: parentEmail, name: 'Priya Sharma', phone: '9876543210', password: parentHash, role: UserRole.PARENT },
   })
-  await ensureAuthUser(parentEmail, 'parent123', 'PARENT', 'Priya Sharma', '9876543210')
+  // Parents do not have login accounts. This parent row only holds sample enquiry data.
+  await prisma.user.upsert({
+    where: { email: parentEmail },
+    update: {},
+    create: {
+      email: parentEmail,
+      password: parentHash,
+      name: 'Priya Sharma',
+      phone: '9876543210',
+      role: 'PARENT',
+    },
+  })
 
   const parentProfile = await prisma.parentProfile.upsert({
     where: { userId: parentUser.id },

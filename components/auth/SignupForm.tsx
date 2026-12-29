@@ -5,15 +5,14 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { GraduationCap, Users } from "lucide-react";
+import { GraduationCap } from "lucide-react";
 import { signupSchema, type SignupInput } from "@/lib/validations/auth";
 import { FormInput } from "@/components/ui/FormFields";
 import { Button } from "@/components/ui/Button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/Card";
 import { useToast } from "@/components/ui/Toast";
-import { cn } from "@/lib/utils";
 
-export default function SignupForm({ defaultRole = "PARENT" }: { defaultRole?: "PARENT" | "TUTOR" }) {
+export default function SignupForm({ defaultRole = "TUTOR" }: { defaultRole?: "TUTOR" }) {
   const router = useRouter();
   const toast = useToast();
   const [formError, setFormError] = useState<string | null>(null);
@@ -21,15 +20,11 @@ export default function SignupForm({ defaultRole = "PARENT" }: { defaultRole?: "
   const {
     register,
     handleSubmit,
-    setValue,
-    watch,
     formState: { errors, isSubmitting },
   } = useForm<SignupInput>({
     resolver: zodResolver(signupSchema),
     defaultValues: { name: "", email: "", phone: "", password: "", role: defaultRole },
   });
-
-  const role = watch("role");
 
   const onSubmit = async (values: SignupInput) => {
     setFormError(null);
@@ -50,55 +45,20 @@ export default function SignupForm({ defaultRole = "PARENT" }: { defaultRole?: "
     router.refresh();
   };
 
-  const roleOptions = [
-    {
-      value: "PARENT" as const,
-      title: "I am a Parent",
-      text: "Find a tutor for your child.",
-      icon: Users,
-    },
-    {
-      value: "TUTOR" as const,
-      title: "I am a Tutor",
-      text: "Join and get tuition requests.",
-      icon: GraduationCap,
-    },
-  ];
-
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Create your account</CardTitle>
-        <CardDescription>Pick your role, then fill in your details.</CardDescription>
+        <div className="flex items-center gap-2 text-primary-700">
+          <GraduationCap className="h-6 w-6" />
+          <span className="text-sm font-bold uppercase tracking-wide">Become a Tutor</span>
+        </div>
+        <CardTitle>Create your tutor account</CardTitle>
+        <CardDescription>
+          Join our tutor panel and get tuition requests from parents in Bangalore. Parents do not need an account.
+        </CardDescription>
       </CardHeader>
       <CardContent>
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-4" noValidate>
-          <div className="grid grid-cols-2 gap-3" role="radiogroup" aria-label="Account type">
-            {roleOptions.map((opt) => {
-              const Icon = opt.icon;
-              const selected = role === opt.value;
-              return (
-                <button
-                  key={opt.value}
-                  type="button"
-                  role="radio"
-                  aria-checked={selected}
-                  onClick={() => setValue("role", opt.value, { shouldValidate: true })}
-                  className={cn(
-                    "rounded-lg border p-3 text-left transition",
-                    selected
-                      ? "border-primary-500 bg-primary-50 ring-2 ring-primary-200"
-                      : "border-slate-200 hover:border-primary-300 hover:bg-slate-50"
-                  )}
-                >
-                  <Icon className={cn("h-5 w-5", selected ? "text-primary-600" : "text-slate-500")} />
-                  <p className="mt-1.5 text-sm font-semibold text-slate-900">{opt.title}</p>
-                  <p className="text-xs text-slate-500">{opt.text}</p>
-                </button>
-              );
-            })}
-          </div>
-
           <FormInput
             label="Full name"
             autoComplete="name"

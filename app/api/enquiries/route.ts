@@ -1,18 +1,12 @@
 import { NextResponse } from "next/server";
+import bcrypt from "bcryptjs";
+import { randomUUID } from "crypto";
 import { prisma } from "@/lib/prisma";
-import { getSessionUser } from "@/lib/auth/user";
 import { enquirySchema } from "@/lib/validations/flows";
 import { notifyAdmins } from "@/lib/notifications";
 
+// Parents do not need an account. Each enquiry stores the parent contact details.
 export async function POST(request: Request) {
-  const user = await getSessionUser();
-  if (!user) {
-    return NextResponse.json({ error: "Please log in to send an enquiry." }, { status: 401 });
-  }
-  if (user.role !== "PARENT") {
-    return NextResponse.json({ error: "Only parent accounts can send enquiries." }, { status: 403 });
-  }
-
   let body: unknown;
   try {
     body = await request.json();
@@ -31,9 +25,42 @@ export async function POST(request: Request) {
   const data = parsed.data;
 
   try {
-    let parent = await prisma.parentProfile.findUnique({ where: { userId: user.id } });
+    // Find or create a parent contact record. This is not a login account.
+    let parentUser = await prisma.user.findUnique({
+      where: { email: data.parentEmail },
+      include: { parentProfile: true },
+    });
+    let parent = parentUser?.parentProfile ?? null;
+    if (parentUser && parentUser.role !== "PARENT") {
+      return NextResponse.json(
+        { error: "This email belongs to a tutor or admin account. Please use another email." },
+        { status: 409 }
+      );
+    }
+    if (!parentUser) {
+      const placeholder = await bcrypt.hash(randomUUID(), 10);
+      parentUser = await prisma.user.create({
+        data: {
+          email: data.parentEmail,
+          password: placeholder,
+          name: data.parentName,
+          phone: data.parentPhone,
+          role: "PARENT",
+          parentProfile: { create: {} },
+        },
+        include: { parentProfile: true },
+      });
+      parent = parentUser.parentProfile;
+    } else if (!parent) {
+      parent = await prisma.parentProfile.create({ data: { userId: parentUser.id } });
+    } else {
+      await prisma.user.update({
+        where: { id: parentUser.id },
+        data: { name: data.parentName, phone: data.parentPhone },
+      });
+    }
     if (!parent) {
-      parent = await prisma.parentProfile.create({ data: { userId: user.id } });
+      return NextResponse.json({ error: "Could not save the enquiry. Please try again." }, { status: 500 });
     }
 
     const areaRow = await prisma.area.findUnique({ where: { name: data.area } });
@@ -89,7 +116,7 @@ export async function POST(request: Request) {
     await notifyAdmins(
       "enquiry",
       "New enquiry received",
-      `${user.name} sent an enquiry for class ${data.studentClass} ${data.board} in ${data.area}.`,
+      `${data.parentName} (${data.parentPhone}) sent an enquiry for class ${data.studentClass} ${data.board} in ${data.area}.`,
       `/admin/enquiries/${enquiry.id}`
     );
 

@@ -20,7 +20,7 @@ const benefits = [
 
 export default function Benefits() {
   return (
-    <section className="bg-slate-50 py-16 md:py-20">
+    <section id="benefits" className="scroll-mt-24 bg-slate-50 py-16 md:py-20">
       <div className="container-custom">
         <div className="mx-auto mb-12 max-w-2xl text-center">
           <p className="text-xs font-bold uppercase tracking-widest text-primary-600">Core Benefits</p>

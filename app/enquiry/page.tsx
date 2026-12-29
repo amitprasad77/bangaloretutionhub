@@ -1,10 +1,7 @@
-import { redirect } from "next/navigation";
 import type { Metadata } from "next";
 import Header from "@/components/layout/Header";
 import Footer from "@/components/layout/Footer";
 import EnquiryForm from "@/components/enquiry/EnquiryForm";
-import { getSessionUser } from "@/lib/auth/user";
-import { dashboardPath } from "@/lib/utils";
 import { prisma } from "@/lib/prisma";
 
 export const dynamic = "force-dynamic";
@@ -18,10 +15,6 @@ type SearchParams = Record<string, string | string[] | undefined>;
 const first = (v?: string | string[]) => (Array.isArray(v) ? v[0] : v);
 
 export default async function EnquiryPage({ searchParams }: { searchParams: SearchParams }) {
-  const user = await getSessionUser();
-  if (!user) redirect("/login?next=/enquiry");
-  if (user.role !== "PARENT") redirect(dashboardPath(user.role));
-
   const [subjectRows, areaRows] = await Promise.all([
     prisma.subject.findMany({ orderBy: { order: "asc" }, select: { name: true } }),
     prisma.area.findMany({ orderBy: { name: "asc" }, select: { name: true } }),

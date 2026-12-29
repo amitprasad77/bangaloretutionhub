@@ -46,7 +46,7 @@ export default function Footer() {
             <h4 className="mb-4 text-sm font-bold uppercase tracking-wider text-accent-400">Support</h4>
             <ul className="space-y-2.5 text-sm">
               <li><Link href="/become-tutor" className="hover:text-white">Become a Tutor</Link></li>
-              <li><Link href="/parent-dashboard" className="hover:text-white">Parents Dashboard</Link></li>
+              <li><Link href="/enquiry" className="hover:text-white">Book a Free Demo</Link></li>
               <li><Link href="/faq" className="hover:text-white">FAQ</Link></li>
               <li><Link href="/contact" className="hover:text-white">Contact Us</Link></li>
               <li><Link href="/terms" className="hover:text-white">Terms & Conditions</Link></li>

@@ -50,6 +50,9 @@ export default function EnquiryForm({
   } = useForm<EnquiryInput>({
     resolver: zodResolver(enquirySchema),
     defaultValues: {
+      parentName: "",
+      parentPhone: "",
+      parentEmail: "",
       studentName: "",
       studentClass: defaultClass ?? "",
       board: "CBSE",
@@ -68,7 +71,9 @@ export default function EnquiryForm({
 
   const next = async () => {
     const fields: (keyof EnquiryInput)[] =
-      step === 0 ? ["studentName", "studentClass", "board", "subjects"] : ["area", "mode", "preferredDays", "preferredTime", "notes"];
+      step === 0
+        ? ["parentName", "parentPhone", "parentEmail", "studentName", "studentClass", "board", "subjects"]
+        : ["area", "mode", "preferredDays", "preferredTime", "notes"];
     const ok = await trigger(fields);
     if (ok) setStep((s) => Math.min(s + 1, 2));
   };
@@ -98,15 +103,15 @@ export default function EnquiryForm({
           </span>
           <h2 className="mt-4 text-xl font-bold text-slate-900">Your enquiry is sent</h2>
           <p className="mt-2 text-sm text-slate-600">
-            Our team will check your requirement and match up to 3 tutors for you. You will get a notification in your
-            dashboard. Then you can schedule a free demo class.
+            Our team will check your requirement and call you on your mobile number. We will suggest suitable
+            verified tutors, and then you can schedule a free demo class. No account is needed.
           </p>
           <div className="mt-5 flex flex-wrap justify-center gap-3">
-            <ButtonLink href="/parent-dashboard/enquiries" variant="primary">
-              View my enquiries
+            <ButtonLink href="/" variant="primary">
+              Back to home
             </ButtonLink>
-            <ButtonLink href="/parent-dashboard" variant="outline">
-              Go to dashboard
+            <ButtonLink href="/tutors" variant="outline">
+              Browse tutors
             </ButtonLink>
           </div>
         </CardContent>
@@ -145,6 +150,35 @@ export default function EnquiryForm({
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-4" noValidate>
           {step === 0 && (
             <>
+              <FormInput
+                label="Your name"
+                autoComplete="name"
+                placeholder="Parent or guardian name"
+                required
+                error={errors.parentName?.message}
+                {...register("parentName")}
+              />
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                <FormInput
+                  label="Mobile number"
+                  type="tel"
+                  inputMode="numeric"
+                  autoComplete="tel"
+                  placeholder="10-digit mobile number"
+                  required
+                  error={errors.parentPhone?.message}
+                  {...register("parentPhone")}
+                />
+                <FormInput
+                  label="Email"
+                  type="email"
+                  autoComplete="email"
+                  placeholder="you@example.com"
+                  required
+                  error={errors.parentEmail?.message}
+                  {...register("parentEmail")}
+                />
+              </div>
               <FormInput
                 label="Student full name"
                 placeholder="e.g. Aarav Sharma"
@@ -256,6 +290,9 @@ export default function EnquiryForm({
               <h3 className="font-bold text-slate-900">Check your enquiry</h3>
               <dl className="divide-y divide-slate-100 rounded-lg border border-slate-200">
                 {[
+                  ["Your name", values.parentName],
+                  ["Mobile", values.parentPhone],
+                  ["Email", values.parentEmail],
                   ["Student", values.studentName],
                   ["Class", `Class ${values.studentClass || "-"}`],
                   ["Board", BOARD_LABELS[values.board] ?? values.board],
