@@ -110,7 +110,10 @@ export default async function AdminOverviewPage() {
                       {t.user.email} · {t.subjects.join(", ") || "No subjects yet"} · {t.areas.join(", ") || "No areas yet"}
                     </p>
                   </div>
-                  <div className="flex gap-2">
+                  <div className="flex items-center gap-3">
+                    <Link href={`/admin/tutors/${t.id}`} className="text-sm font-semibold text-primary-700 hover:underline">
+                      View details
+                    </Link>
                     <TutorApprovalButton tutorId={t.id} status="VERIFIED" />
                     <TutorApprovalButton tutorId={t.id} status="REJECTED" />
                   </div>
