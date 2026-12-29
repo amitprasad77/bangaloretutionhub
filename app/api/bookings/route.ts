@@ -39,7 +39,7 @@ export async function POST(request: Request) {
     },
   });
   if (!match) return NextResponse.json({ error: "Match not found." }, { status: 404 });
-  if (match.enquiry.parent.userId !== user.id) {
+  if (!match.enquiry.parent || match.enquiry.parent.userId !== user.id) {
     return NextResponse.json({ error: "Not allowed." }, { status: 403 });
   }
   if (match.demoStatus !== "COMPLETED") {
@@ -68,7 +68,7 @@ export async function POST(request: Request) {
     const booking = await prisma.$transaction(async (tx) => {
       const created = await tx.booking.create({
         data: {
-          parentId: match.enquiry.parentId,
+          parentId: match.enquiry.parentId ?? "",
           studentId: match.enquiry.studentId as string,
           tutorId: match.tutorId,
           plan: data.plan,

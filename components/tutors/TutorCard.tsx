@@ -1,9 +1,5 @@
 import Link from "next/link";
-import { BadgeCheck, GraduationCap, MapPin, Star, Clock } from "lucide-react";
-import { Card, CardContent } from "@/components/ui/Card";
-import { ButtonLink } from "@/components/ui/Button";
 import type { TutorCardData } from "@/lib/tutors";
-import { BOARD_LABELS } from "@/lib/tutors";
 
 function initials(name: string): string {
   return name
@@ -14,91 +10,126 @@ function initials(name: string): string {
     .toUpperCase();
 }
 
-export default function TutorCard({ tutor }: { tutor: TutorCardData }) {
+function Row({ label, value }: { label: string; value: string }) {
   return (
-    <Card className="flex h-full flex-col transition hover:-translate-y-0.5 hover:shadow-md">
-      <CardContent className="flex flex-1 flex-col p-5">
-        <div className="flex items-start gap-3">
-          {tutor.profileImage ? (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img
-              src={tutor.profileImage}
-              alt={tutor.name}
-              className="h-14 w-14 flex-shrink-0 rounded-full object-cover"
-            />
-          ) : (
-            <span className="flex h-14 w-14 flex-shrink-0 items-center justify-center rounded-full bg-primary-100 text-base font-bold text-primary-700">
-              {initials(tutor.name)}
+    <div className="flex items-start justify-between gap-3 border-b border-dashed border-slate-200 py-2 text-sm last:border-b-0">
+      <span className="flex-shrink-0 text-slate-500">{label}</span>
+      <span className="text-right font-semibold text-slate-900">{value}</span>
+    </div>
+  );
+}
+
+export default function TutorCard({ tutor }: { tutor: TutorCardData }) {
+  const nearArea = tutor.areas[0] ?? "Bangalore";
+  const mainSubjects = tutor.subjects.slice(0, 2);
+  const extraSubjects = tutor.subjects.length - mainSubjects.length;
+  const demoHref = `/enquiry?tutorId=${tutor.id}&tutor=${encodeURIComponent(tutor.name)}`;
+
+  return (
+    <article className="relative flex h-full flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm transition hover:-translate-y-0.5 hover:shadow-lg">
+      {/* Card header strip, like an ID badge */}
+      <div className="relative bg-gradient-to-r from-primary-700 to-primary-500 px-4 pb-10 pt-3">
+        <div className="flex items-center justify-between gap-2">
+          <span className="text-[10px] font-bold uppercase tracking-wider text-white/90">
+            Bangalore Tuition Hub
+          </span>
+          <span className="rounded-md bg-accent-400 px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-wide text-primary-950">
+            Tutor
+          </span>
+        </div>
+      </div>
+
+      <div className="flex flex-1 flex-col px-4 pb-4">
+        <div className="-mt-9 flex items-end justify-between">
+          <div className="relative">
+            {tutor.profileImage ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img
+                src={tutor.profileImage}
+                alt={tutor.name}
+                className="h-20 w-20 rounded-xl border-4 border-white bg-white object-cover shadow"
+              />
+            ) : (
+              <span className="flex h-20 w-20 items-center justify-center rounded-xl border-4 border-white bg-primary-100 text-lg font-bold text-primary-700 shadow">
+                {initials(tutor.name)}
+              </span>
+            )}
+          </div>
+          {tutor.verified && (
+            <span className="-rotate-6 rounded-md border-2 border-emerald-600 bg-emerald-50 px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-wide text-emerald-700">
+              Verified
             </span>
           )}
-          <div className="min-w-0 flex-1">
-            <div className="flex items-center gap-1.5">
-              <h3 className="truncate text-base font-bold text-slate-900">
-                <Link href={`/tutors/${tutor.id}`} className="hover:text-primary-700">
-                  {tutor.name}
-                </Link>
-              </h3>
-              {tutor.verified && (
-                <BadgeCheck className="h-4 w-4 flex-shrink-0 text-emerald-600" aria-label="Verified tutor" />
-              )}
-            </div>
-            <p className="mt-0.5 flex items-center gap-1 truncate text-xs text-slate-500">
-              <GraduationCap className="h-3.5 w-3.5" />
-              {tutor.qualification ?? "Qualified tutor"}
-            </p>
-            <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-slate-600">
-              <span className="inline-flex items-center gap-1 font-semibold text-amber-600">
-                <Star className="h-3.5 w-3.5 fill-amber-400 text-amber-400" />
-                {tutor.rating.toFixed(1)}
-              </span>
-              <span className="inline-flex items-center gap-1">
-                <Clock className="h-3.5 w-3.5" />
-                {tutor.experience} yrs exp
-              </span>
-              <span>{tutor.mode}</span>
-            </div>
-          </div>
         </div>
 
-        <div className="mt-4 flex flex-wrap gap-1.5">
-          {tutor.subjects.slice(0, 4).map((s) => (
-            <span
-              key={s}
-              className="rounded-full bg-primary-50 px-2.5 py-0.5 text-xs font-medium text-primary-700"
-            >
+        <p className="mt-3 inline-flex w-fit items-center gap-1 rounded-full bg-emerald-50 px-2.5 py-0.5 text-xs font-semibold text-emerald-700">
+          ✓ Teaches {tutor.subjects[0] ?? "tuition"} near {nearArea}
+        </p>
+
+        <h3 className="mt-2 text-lg font-extrabold leading-snug text-slate-900">
+          <Link href={`/tutors/${tutor.id}`} className="hover:text-primary-700">
+            {tutor.name}
+          </Link>
+        </h3>
+
+        <div className="mt-2 flex flex-wrap gap-1.5">
+          {mainSubjects.map((s) => (
+            <span key={s} className="rounded-full bg-primary-600 px-2.5 py-0.5 text-xs font-semibold text-white">
               {s}
             </span>
           ))}
-        </div>
-
-        <div className="mt-3 space-y-1 text-xs text-slate-600">
-          <p className="flex items-start gap-1.5">
-            <MapPin className="mt-0.5 h-3.5 w-3.5 flex-shrink-0 text-primary-500" />
-            <span>
-              {tutor.areas.slice(0, 3).join(", ")}
-              {tutor.areas.length > 3 ? ` +${tutor.areas.length - 3} more` : ""}
+          {extraSubjects > 0 && (
+            <span className="rounded-full border border-slate-200 px-2.5 py-0.5 text-xs font-medium text-slate-500">
+              +{extraSubjects} more
             </span>
-          </p>
-          <p>Boards: {tutor.boards.map((b) => BOARD_LABELS[b] ?? b).join(" / ")}</p>
-          {tutor.distance != null && (
-            <p className="font-medium text-primary-700">About {tutor.distance} km from the selected area</p>
           )}
         </div>
 
-        <div className="mt-5 flex gap-2 pt-2">
-          <ButtonLink href={`/tutors/${tutor.id}`} variant="outline" size="sm" className="flex-1">
-            View profile
-          </ButtonLink>
-          <ButtonLink
-            href={`/enquiry?tutorId=${tutor.id}&tutor=${encodeURIComponent(tutor.name)}`}
-            variant="accent"
-            size="sm"
-            className="flex-1"
-          >
-            Request Demo
-          </ButtonLink>
+        <div className="mt-3">
+          <Row label="Area" value={tutor.areas.slice(0, 2).join(", ") || "Bangalore"} />
+          <Row label="Experience" value={`${tutor.experience}+ years`} />
+          <Row label="Teaches" value={tutor.mode} />
+          <Row label="Studied" value={tutor.qualification ?? "Qualified tutor"} />
+          {tutor.distance != null && <Row label="Distance" value={`About ${tutor.distance} km`} />}
         </div>
-      </CardContent>
-    </Card>
+
+        {tutor.bio && (
+          <p className="mt-3 line-clamp-2 text-sm italic text-slate-600">{tutor.bio}</p>
+        )}
+
+        {/* Decorative barcode */}
+        <div
+          aria-hidden
+          className="mx-auto mt-4 h-7 w-40 opacity-70"
+          style={{
+            backgroundImage:
+              "repeating-linear-gradient(90deg, #1e293b 0 2px, transparent 2px 4px, #1e293b 4px 5px, transparent 5px 8px, #1e293b 8px 11px, transparent 11px 13px)",
+          }}
+        />
+
+        <div className="mt-auto space-y-2 pt-3">
+          <Link
+            href={demoHref}
+            className="block w-full rounded-lg bg-primary-600 px-4 py-2.5 text-center text-sm font-bold text-white transition hover:bg-primary-700"
+          >
+            Ask for a demo
+          </Link>
+          <div className="grid grid-cols-2 gap-2">
+            <Link
+              href={`/tutors/${tutor.id}`}
+              className="rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-center text-sm font-semibold text-slate-800 transition hover:bg-slate-100"
+            >
+              View profile
+            </Link>
+            <Link
+              href={demoHref}
+              className="rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-center text-sm font-semibold text-slate-800 transition hover:bg-slate-100"
+            >
+              Pay for demo
+            </Link>
+          </div>
+        </div>
+      </div>
+    </article>
   );
 }

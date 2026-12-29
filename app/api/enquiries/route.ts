@@ -1,6 +1,4 @@
 import { NextResponse } from "next/server";
-import bcrypt from "bcryptjs";
-import { randomUUID } from "crypto";
 import { prisma } from "@/lib/prisma";
 import { enquirySchema } from "@/lib/validations/flows";
 import { notifyAdmins } from "@/lib/notifications";
@@ -25,55 +23,8 @@ export async function POST(request: Request) {
   const data = parsed.data;
 
   try {
-    // Find or create a parent contact record. This is not a login account.
-    let parentUser = await prisma.user.findUnique({
-      where: { email: data.parentEmail },
-      include: { parentProfile: true },
-    });
-    let parent = parentUser?.parentProfile ?? null;
-    if (parentUser && parentUser.role !== "PARENT") {
-      return NextResponse.json(
-        { error: "This email belongs to a tutor or admin account. Please use another email." },
-        { status: 409 }
-      );
-    }
-    if (!parentUser) {
-      const placeholder = await bcrypt.hash(randomUUID(), 10);
-      parentUser = await prisma.user.create({
-        data: {
-          email: data.parentEmail,
-          password: placeholder,
-          name: data.parentName,
-          phone: data.parentPhone,
-          role: "PARENT",
-          parentProfile: { create: {} },
-        },
-        include: { parentProfile: true },
-      });
-      parent = parentUser.parentProfile;
-    } else if (!parent) {
-      parent = await prisma.parentProfile.create({ data: { userId: parentUser.id } });
-    } else {
-      await prisma.user.update({
-        where: { id: parentUser.id },
-        data: { name: data.parentName, phone: data.parentPhone },
-      });
-    }
-    if (!parent) {
-      return NextResponse.json({ error: "Could not save the enquiry. Please try again." }, { status: 500 });
-    }
-
+    // Parents have no account. Their contact details go directly on the enquiry.
     const areaRow = await prisma.area.findUnique({ where: { name: data.area } });
-
-    const student = await prisma.student.create({
-      data: {
-        parentId: parent.id,
-        name: data.studentName,
-        class: data.studentClass,
-        board: data.board,
-        subjects: data.subjects,
-      },
-    });
 
     let requestedTutorName: string | null = null;
     let requestedTutorId: string | null = null;
@@ -97,8 +48,10 @@ export async function POST(request: Request) {
 
     const enquiry = await prisma.enquiry.create({
       data: {
-        parentId: parent.id,
-        studentId: student.id,
+        parentName: data.parentName,
+        parentPhone: data.parentPhone,
+        parentEmail: data.parentEmail,
+        studentName: data.studentName,
         class: data.studentClass,
         board: data.board,
         subjects: data.subjects,

@@ -79,7 +79,7 @@ export default async function AdminOverviewPage() {
                 <li key={e.id} className="flex items-center justify-between gap-3 py-3">
                   <div>
                     <Link href={`/admin/enquiries/${e.id}`} className="text-sm font-semibold text-slate-900 hover:text-primary-700">
-                      {e.parent.user.name} · Class {e.class} {e.board}
+                      {e.parentName ?? e.parent?.user.name ?? "Parent"} · Class {e.class} {e.board}
                     </Link>
                     <p className="text-xs text-slate-500">
                       {e.subjects.join(", ")} · {e.area} · {formatDate(e.createdAt)}

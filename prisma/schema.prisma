@@ -162,8 +162,12 @@ model TutorProfile {
 
 model Enquiry {
   id              String    @id @default(cuid())
-  parentId        String
-  parent          ParentProfile @relation(fields: [parentId], references: [id], onDelete: Cascade)
+  parentId        String?
+  parent          ParentProfile? @relation(fields: [parentId], references: [id], onDelete: Cascade)
+  parentName      String?
+  parentPhone     String?
+  parentEmail     String?
+  studentName     String?
   studentId       String?
   student         Student?  @relation(fields: [studentId], references: [id])
   class           String

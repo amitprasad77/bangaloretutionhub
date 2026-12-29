@@ -104,7 +104,8 @@ export default async function TutorOverviewPage() {
     .map((m) => ({
       matchId: m.id,
       studentName: m.enquiry.student?.name ?? "Student",
-      parentName: m.enquiry.parent.user.name,
+      parentName: m.enquiry.parentName ?? m.enquiry.parent?.user.name ?? "Parent",
+      parentPhone: m.enquiry.parentPhone ?? null,
       subjects: m.enquiry.subjects,
       area: m.enquiry.area,
       mode: m.enquiry.mode,

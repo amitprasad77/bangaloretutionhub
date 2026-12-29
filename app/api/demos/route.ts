@@ -33,7 +33,7 @@ export async function POST(request: Request) {
   });
   if (!match) return NextResponse.json({ error: "Match not found." }, { status: 404 });
 
-  const isParent = user.role === "PARENT" && match.enquiry.parent.userId === user.id;
+  const isParent = user.role === "PARENT" && match.enquiry.parent?.userId === user.id;
   const isTutor = user.role === "TUTOR" && match.tutor.userId === user.id;
   const isAdmin = user.role === "ADMIN";
 
@@ -48,7 +48,7 @@ export async function POST(request: Request) {
         data: { demoStatus: "COMPLETED", demoNotes: data.notes || match.demoNotes },
       });
       await notifyUser(
-        match.enquiry.parent.userId,
+        match.enquiry.parent?.userId ?? "",
         "demo",
         "Demo class completed",
         `Your demo class with ${match.tutor.user.name} is complete. Confirm the tutor and pick a plan to start classes.`,
