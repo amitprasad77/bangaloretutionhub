@@ -65,12 +65,14 @@ export const tutorProfileSchema = z.object({
   dateOfBirth: z
     .string()
     .trim()
-    .regex(/^\d{4}-\d{2}-\d{2}$/, "Enter a valid date of birth")
-    .optional()
-    .or(z.literal("")),
+    .regex(/^\d{4}-\d{2}-\d{2}$/, "Enter your date of birth"),
   isWorking: z.enum(["true", "false"]).transform((v) => v === "true"),
   companyName: z.string().trim().max(120).optional().or(z.literal("")),
-  address: z.string().trim().max(500).optional().or(z.literal("")),
+  address: z.string().trim().min(5, "Enter your address").max(500),
+  class10Marks: z.string().trim().min(1, "Enter your Class 10 marks").max(40),
+  class12Marks: z.string().trim().min(1, "Enter your Class 12 marks").max(40),
+  govIdType: z.string().trim().min(1, "Select an ID type"),
+  govIdNumber: z.string().trim().min(4, "Enter your ID number").max(40),
   altPhone: z
     .string()
     .trim()

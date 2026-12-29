@@ -19,6 +19,12 @@ export type TutorProfileData = {
   address: string;
   altPhone: string;
   altEmail: string;
+  class10Marks: string;
+  class12Marks: string;
+  govIdType: string;
+  govIdNumber: string;
+  govIdDocument: string;
+  documents: string[];
   bio: string;
   qualification: string;
   experience: number;
@@ -102,6 +108,7 @@ export default function TutorProfileForm({
     areas: "",
   });
   const [isWorking, setIsWorking] = useState(profile.isWorking);
+  const [docNames, setDocNames] = useState<string[]>([]);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -218,8 +225,56 @@ export default function TutorProfileForm({
   const subjectOpts = subjectOptions.map((s) => ({ value: s, label: s }));
   const areaOpts = areaOptions.map((a) => ({ value: a, label: a }));
 
+  const missingFields: string[] = [];
+  if (!profile.bio.trim()) missingFields.push("Bio");
+  if (!profile.qualification.trim()) missingFields.push("Qualification");
+  if (!profile.profileImage) missingFields.push("Profile photo");
+  if (!profile.dateOfBirth) missingFields.push("Date of birth");
+  if (profile.isWorking && !profile.companyName.trim()) missingFields.push("Company name");
+  if (!profile.address.trim()) missingFields.push("Address");
+  if (!profile.class10Marks.trim()) missingFields.push("Class 10 marks");
+  if (!profile.class12Marks.trim()) missingFields.push("Class 12 marks");
+  if (!profile.govIdType) missingFields.push("ID type");
+  if (!profile.govIdNumber.trim()) missingFields.push("ID number");
+  if (!profile.govIdDocument) missingFields.push("ID document");
+  if (profile.subjects.length === 0) missingFields.push("Subjects");
+  if (profile.boards.length === 0) missingFields.push("Boards");
+  if (profile.areas.length === 0) missingFields.push("Areas");
+  const totalFields = 14;
+  const completion = Math.round(((totalFields - missingFields.length) / totalFields) * 100);
+
   return (
     <form onSubmit={onSubmit} className="space-y-6">
+      <Card>
+        <CardContent className="p-5">
+          <div className="flex items-center justify-between gap-3">
+            <h2 className="text-lg font-bold text-slate-900">Profile completion</h2>
+            <span className="text-lg font-extrabold text-primary-700">{completion}%</span>
+          </div>
+          <div
+            className="mt-2 h-2.5 w-full overflow-hidden rounded-full bg-slate-100"
+            role="progressbar"
+            aria-valuenow={completion}
+            aria-valuemin={0}
+            aria-valuemax={100}
+            aria-label="Profile completion"
+          >
+            <div
+              className={cn(
+                "h-full rounded-full transition-all",
+                completion === 100 ? "bg-emerald-500" : "bg-primary-600"
+              )}
+              style={{ width: `${completion}%` }}
+            />
+          </div>
+          {missingFields.length > 0 ? (
+            <p className="mt-2 text-xs text-slate-500">Still needed: {missingFields.join(", ")}.</p>
+          ) : (
+            <p className="mt-2 text-xs font-medium text-emerald-600">Your profile is complete.</p>
+          )}
+        </CardContent>
+      </Card>
+
       <Card>
         <CardContent className="p-5">
           <div className="flex flex-wrap items-center gap-4">
@@ -303,7 +358,7 @@ export default function TutorProfileForm({
         <CardContent className="space-y-4 p-5">
           <h2 className="text-lg font-bold text-slate-900">Personal details</h2>
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-            <FormInput label="Date of birth" name="dateOfBirth" type="date" defaultValue={profile.dateOfBirth} />
+            <FormInput label="Date of birth" name="dateOfBirth" type="date" defaultValue={profile.dateOfBirth} required />
             <FormSelect
               label="Are you currently working?"
               name="isWorking"
@@ -319,6 +374,7 @@ export default function TutorProfileForm({
                 name="companyName"
                 defaultValue={profile.companyName}
                 placeholder="Where do you work?"
+                required
               />
             )}
             <FormInput
@@ -326,6 +382,7 @@ export default function TutorProfileForm({
               name="address"
               defaultValue={profile.address}
               placeholder="Your full address"
+              required
             />
             <FormInput
               label="Alternate phone number"
@@ -341,6 +398,98 @@ export default function TutorProfileForm({
               defaultValue={profile.altEmail}
               placeholder="Optional second email"
             />
+          </div>
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardContent className="space-y-4 p-5">
+          <h2 className="text-lg font-bold text-slate-900">Marks and documents</h2>
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <FormInput
+              label="Class 10 marks"
+              name="class10Marks"
+              defaultValue={profile.class10Marks}
+              placeholder="e.g. 92% or 9.4 CGPA"
+              required
+            />
+            <FormInput
+              label="Class 12 marks"
+              name="class12Marks"
+              defaultValue={profile.class12Marks}
+              placeholder="e.g. 88% or 8.8 CGPA"
+              required
+            />
+            <FormSelect label="ID proof type" name="govIdType" defaultValue={profile.govIdType} required>
+              <option value="">Select an ID type</option>
+              <option value="Aadhaar">Aadhaar card</option>
+              <option value="PAN">PAN card</option>
+              <option value="Passport">Passport</option>
+              <option value="Other">Other</option>
+            </FormSelect>
+            <FormInput
+              label="ID number"
+              name="govIdNumber"
+              defaultValue={profile.govIdNumber}
+              placeholder="Enter your ID number"
+              required
+            />
+          </div>
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <div className="space-y-1.5">
+              <label htmlFor="govIdFile" className="block text-sm font-medium text-slate-700">
+                Upload Aadhaar / ID proof<span className="ml-0.5 text-red-500">*</span>
+              </label>
+              <input
+                id="govIdFile"
+                name="govIdFile"
+                type="file"
+                accept="image/png,image/jpeg,image/webp,application/pdf"
+                required={!profile.govIdDocument}
+                onChange={(e) => setError(null)}
+                className="block w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-700 file:mr-3 file:rounded-md file:border-0 file:bg-primary-50 file:px-3 file:py-1 file:text-sm file:font-semibold file:text-primary-700"
+              />
+              {profile.govIdDocument && (
+                <p className="text-xs text-emerald-600">
+                  ID document uploaded. Choose a new file to replace it.
+                </p>
+              )}
+              <p className="text-xs text-slate-500">PDF, PNG, JPG or WebP. Up to 5 MB.</p>
+            </div>
+            <div className="space-y-1.5">
+              <label htmlFor="documents" className="block text-sm font-medium text-slate-700">
+                Other documents (optional)
+              </label>
+              <input
+                id="documents"
+                name="documents"
+                type="file"
+                multiple
+                accept="image/png,image/jpeg,image/webp,application/pdf"
+                onChange={(e) => {
+                  setError(null);
+                  setDocNames(Array.from(e.target.files ?? []).map((f) => f.name));
+                }}
+                className="block w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-700 file:mr-3 file:rounded-md file:border-0 file:bg-primary-50 file:px-3 file:py-1 file:text-sm file:font-semibold file:text-primary-700"
+              />
+              <p className="text-xs text-slate-500">
+                Certificates, degree, etc. PDF, PNG, JPG or WebP. Up to 5 MB each.
+              </p>
+              {docNames.length > 0 && (
+                <p className="text-xs text-slate-600">Selected: {docNames.join(", ")}</p>
+              )}
+              {profile.documents.length > 0 && (
+                <ul className="space-y-1 text-xs">
+                  {profile.documents.map((url, i) => (
+                    <li key={url}>
+                      <a href={url} target="_blank" rel="noreferrer" className="font-semibold text-primary-700 hover:underline">
+                        Uploaded document {i + 1}
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
           </div>
         </CardContent>
       </Card>

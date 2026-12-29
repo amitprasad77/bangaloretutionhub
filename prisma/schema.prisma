@@ -122,6 +122,10 @@ model TutorProfile {
   address             String?
   altPhone            String?
   altEmail            String?
+  class10Marks        String?
+  class12Marks        String?
+  govIdDocument       String?
+  documents           String[]      @default([])
   areas               String[]      // Areas they can teach in
   latitude            Float?
   longitude           Float?
