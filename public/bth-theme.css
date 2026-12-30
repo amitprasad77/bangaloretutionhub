@@ -1966,6 +1966,17 @@ div[class^="min-h-screen"] > div > main :is(.text-blue-400, .text-blue-500, .tex
   overflow: hidden;
 }
 
+.rc-pay-grid > .rc-slip {
+  display: block !important;
+}
+
+.rc-pay-grid > .rc-slip h2 {
+  font-size: clamp(28px, 3.2vw, 36px) !important;
+  line-height: 1.05 !important;
+  letter-spacing: 0 !important;
+  text-transform: uppercase;
+}
+
 .rc-photo,
 .rc-pricetag {
   overflow: hidden;
@@ -2368,4 +2379,624 @@ main[class*="#eff6ff"] {
     width: 40px;
     height: 40px;
   }
+}
+
+/* Dark-mode contrast fixes */
+.dark .sh-cta,
+.dark .sh-cta * {
+  color: var(--bth-on-primary) !important;
+}
+
+.dark .bg-mark {
+  color: var(--bth-on-primary) !important;
+}
+
+.dark .bg-amber-500 {
+  color: #0c1c18 !important;
+}
+
+.dark .bg-amber-500 * {
+  color: inherit !important;
+}
+
+.dark :is(.bg-blue-600, .bg-indigo-600) {
+  background-color: var(--bth-primary) !important;
+  color: var(--bth-on-primary) !important;
+}
+
+.dark :is(.bg-blue-600, .bg-indigo-600) :is(span, b, strong, small, svg) {
+  color: inherit !important;
+}
+
+.dark .dark\:bg-blue-600 {
+  background-color: var(--bth-primary) !important;
+  color: var(--bth-on-primary) !important;
+}
+
+.dark .dark\:bg-blue-600 :is(span, b, strong, small, svg) {
+  color: inherit !important;
+}
+
+.dark :is(.bg-green-600, .bg-green-500, .bg-emerald-600, .bg-emerald-500),
+.dark :is(.hover\:bg-green-700:hover, .hover\:bg-emerald-700:hover) {
+  background-color: #17734f !important;
+  color: #ffffff !important;
+}
+
+.dark main a[href*="wa.me"][class*="-btn"],
+.dark main a[href*="wa.me"][class*="-button"] {
+  background-color: #17734f !important;
+  color: #ffffff !important;
+}
+
+.dark.dark :is(.text-slate-400) {
+  color: var(--bth-faint) !important;
+}
+
+.dark.dark :is(.text-slate-500, .text-slate-600) {
+  color: var(--bth-soft-ink) !important;
+}
+
+.dark.dark :is(.text-slate-700, .text-slate-800, .text-slate-900) {
+  color: var(--bth-ink) !important;
+}
+
+.dark .text-blue-300 {
+  color: var(--bth-primary) !important;
+}
+
+.dark div[class^="min-h-screen"] > div > main details {
+  border-color: var(--bth-line) !important;
+  background-color: var(--bth-paper) !important;
+  color: var(--bth-ink) !important;
+}
+
+.dark div[class^="min-h-screen"] > div > main > section:first-child a[class*="bg-blue-600"] {
+  color: var(--bth-on-primary) !important;
+}
+
+.dark div[class^="min-h-screen"] > div > main > section:first-child a[class*="bg-blue-600"] * {
+  color: inherit !important;
+}
+
+.dark .ab .ab-chip {
+  border-color: var(--bth-line-strong) !important;
+  background: var(--bth-surface-2) !important;
+  color: var(--bth-ink) !important;
+}
+
+.dark .ab .ab-chip[aria-pressed="true"] {
+  border-color: transparent !important;
+  background: var(--bth-primary) !important;
+  color: var(--bth-on-primary) !important;
+}
+
+.dark .ab .ab-note,
+.dark .ab .ab-letter .ab-sign {
+  color: var(--bth-primary) !important;
+}
+
+.dark .ab :is(.ab-note .ab-note-sign, .ab-motto, .ab-mc-kicker, .ab-envelope-to, .ab-map-title span, .ab-map-tab small, .ab-post h3 span, .ab-entry dt i) {
+  color: var(--bth-accent) !important;
+}
+
+.dark .ab .ab-envelope {
+  color: var(--bth-ink) !important;
+}
+
+.dark .ab .ab-envelope strong {
+  color: inherit !important;
+}
+
+.dark .ab .ab-envelope > span:last-child {
+  color: var(--bth-soft-ink) !important;
+}
+
+.dark .ab .ab-pin {
+  color: var(--bth-ink) !important;
+}
+
+.dark .ab .ab-map-tab b {
+  background: #145231 !important;
+  color: #ffd21f !important;
+}
+
+.dark .nc-head {
+  color: var(--bth-hero-ink) !important;
+  text-shadow: 0 2px 16px rgba(0, 0, 0, 0.85), 0 0 2px rgba(0, 0, 0, 0.65);
+}
+
+.dark .nc-head :is(h1, p) {
+  color: inherit !important;
+}
+
+.dark .nc-chip.is-busy {
+  color: var(--bth-accent) !important;
+}
+
+.dark .nc-busy {
+  color: var(--bth-accent) !important;
+}
+
+.dark .nc-switch button[aria-pressed="true"],
+.dark .nc-turns button[aria-pressed="true"] {
+  color: var(--bth-primary) !important;
+}
+
+.dark .nc-switch button:last-child[aria-pressed="true"] {
+  color: var(--bth-on-primary) !important;
+}
+
+.dark .nc-me {
+  color: var(--bth-on-primary) !important;
+}
+
+.dark .cr {
+  --chalk-pink: var(--bth-accent);
+}
+
+.dark .cr-lesson-end p {
+  color: var(--bth-accent) !important;
+}
+
+.dark .sx .sx-page,
+.dark .sx .sx-voucher,
+.dark .sx .sx-paper {
+  border-color: var(--bth-line) !important;
+  background-color: var(--bth-paper) !important;
+  background-image: none !important;
+  color: var(--bth-ink) !important;
+  box-shadow: var(--bth-shadow) !important;
+}
+
+.dark .sx .sx-voucher small {
+  color: var(--bth-soft-ink) !important;
+}
+
+.dark .sx .sx-voucher strong {
+  background: var(--bth-gold-soft) !important;
+  color: var(--bth-gold) !important;
+}
+
+.dark .sx .sx-voucher em {
+  color: var(--bth-primary) !important;
+}
+
+.dark .sx .sx-verdict,
+.dark .sx .sx-verdict :is(span, small, b, strong, em, i),
+.dark .sx .sx-ec-mark span,
+.dark .sx .sx-idea p:first-child b {
+  color: #04102a !important;
+}
+
+.dark .sx button.is-on :is(span, small, b, strong, em, i) {
+  color: inherit !important;
+}
+
+.dark .ta {
+  --ballpoint: var(--bth-primary);
+}
+
+.dark .ta .ta-tag {
+  color: var(--bth-ink) !important;
+}
+
+.dark .ta .ta-tag :is(.ta-tag-head, span, strong, b, li, p) {
+  color: var(--bth-ink) !important;
+}
+
+.dark .ta .ta-tag a {
+  color: var(--bth-primary) !important;
+}
+
+.dark .ta .ta-slip-head span,
+.dark .ta .ta-swatch-note {
+  color: var(--bth-accent) !important;
+}
+
+.dark .ta .ta-woven strong {
+  color: var(--bth-ink) !important;
+}
+
+.dark .ta .ta-woven span {
+  color: var(--bth-soft-ink) !important;
+}
+
+.dark .ta .ta-hand {
+  color: var(--bth-primary) !important;
+}
+
+.dark .fc .fc-sheet,
+.dark .fc .fc-memo {
+  color: var(--bth-ink) !important;
+}
+
+.dark .fc .fc-more a {
+  border-color: var(--bth-line) !important;
+  background: var(--bth-surface-2) !important;
+  background-image: none !important;
+  color: var(--bth-ink) !important;
+  box-shadow: inset 0 0 0 1px var(--bth-line) !important;
+}
+
+.dark .fc .fc-more a b {
+  color: inherit !important;
+}
+
+.dark .fc .fc-more small,
+.dark .fc .fc-label small {
+  color: var(--bth-soft-ink) !important;
+}
+
+.dark .fc .fc-stamp {
+  border-color: var(--bth-accent) !important;
+  color: var(--bth-accent) !important;
+}
+
+.dark .fc .fc-memo-head {
+  border-bottom-color: var(--bth-line-strong) !important;
+}
+
+.dark .rv .rv-tab {
+  color: var(--bth-ink) !important;
+}
+
+.dark .rv .rv-tab span {
+  background: var(--bth-surface-3) !important;
+  color: var(--bth-ink) !important;
+}
+
+.dark .rv .rv-tab[aria-pressed="true"] {
+  border-color: transparent !important;
+  background: var(--tone, var(--bth-primary)) !important;
+  color: #0c1c18 !important;
+}
+
+.dark .rv .rv-tab[aria-pressed="true"] span {
+  background: rgba(12, 28, 24, 0.16) !important;
+  color: #0c1c18 !important;
+}
+
+.dark .rv .rv-tab:is(.is-active, [aria-selected="true"]) span {
+  background: rgba(12, 28, 24, 0.16) !important;
+  color: var(--bth-on-primary) !important;
+}
+
+.dark .rc {
+  --maroon: var(--bth-primary);
+  --on-maroon: var(--bth-on-primary);
+  --till-2: var(--bth-surface-3);
+}
+
+.dark .rc :is(.rc-table, .rc-slip, .rc-receipt, .rc-sheet, .rc-cover, .rc-report, .rc-pricetag) {
+  color: var(--bth-ink) !important;
+}
+
+.dark .rc .rc-lead,
+.dark .rc .rc-slip .rc-lead,
+.dark .rc .rc-lines dt,
+.dark .rc .rc-note {
+  color: var(--bth-soft-ink) !important;
+}
+
+.dark .rc .rc-lead a,
+.dark .rc .rc-slip .rc-lead a {
+  color: var(--bth-primary) !important;
+}
+
+.dark .rc .rc-slip li {
+  border-top-color: var(--bth-line) !important;
+}
+
+.dark .rc .rc-slip li:before {
+  background: var(--bth-primary) !important;
+  color: var(--bth-on-primary) !important;
+}
+
+.dark .rc .rc-plan span {
+  background: var(--bth-surface-3) !important;
+  color: var(--bth-ink) !important;
+}
+
+.dark .rc .rc-plan input:checked + span {
+  border-color: var(--bth-gold) !important;
+  background: var(--bth-surface-3) !important;
+}
+
+.dark .rc .rc-plan small {
+  color: var(--bth-soft-ink) !important;
+}
+
+.dark .lib .lib-slip,
+.dark .lib .lib-slip :is(.lib-slip-head, dt, dd, dd i, dl) {
+  color: var(--bth-ink) !important;
+}
+
+.dark .lib .lib-slip a {
+  color: var(--bth-primary) !important;
+}
+
+.dark .lib .lib-slip dl > div {
+  border-bottom-color: var(--bth-line) !important;
+}
+
+.dark .lib .lib-stack a {
+  background: var(--bth-surface-2) !important;
+  background-image: none !important;
+  color: var(--bth-ink) !important;
+  box-shadow: inset 0 0 0 1px var(--bth-line) !important;
+}
+
+.dark .lib .lib-stack a :is(strong, b) {
+  color: inherit !important;
+}
+
+.dark .lib .lib-stack a small {
+  color: var(--bth-soft-ink) !important;
+}
+
+.dark .desk :is(.desk-notice, .desk-pinned, .desk-label, .desk-notes a) {
+  border-color: var(--bth-line) !important;
+  background: var(--bth-paper) !important;
+  color: var(--bth-ink) !important;
+}
+
+.dark .desk .desk-pinned figcaption {
+  color: var(--bth-primary) !important;
+}
+
+.dark .desk :is(.desk-credit, .desk-credit a) {
+  color: var(--bth-soft-ink) !important;
+}
+
+.dark .cl-kicker {
+  color: var(--bth-on-primary) !important;
+}
+
+.dark .rs-ticket-text.is-empty {
+  color: var(--bth-faint) !important;
+}
+
+.dark .fd-polaroid figcaption {
+  color: var(--bth-primary) !important;
+}
+
+.dark .ab .ab-pin span {
+  color: var(--bth-ink) !important;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.85), 0 0 2px rgba(0, 0, 0, 0.8) !important;
+}
+
+.dark .ab .ab-pin.is-also span {
+  color: var(--bth-soft-ink) !important;
+}
+
+.dark .ab .ab-pin.is-on span {
+  background: var(--bth-primary) !important;
+  color: var(--bth-on-primary) !important;
+  text-shadow: none !important;
+}
+
+.dark .ab .ab-scale small {
+  color: var(--bth-ink) !important;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.8) !important;
+}
+
+.dark .ab .ab-scale span {
+  border-color: var(--bth-soft-ink) !important;
+  background: linear-gradient(
+    90deg,
+    var(--bth-soft-ink) 0 20%,
+    transparent 20% 40%,
+    var(--bth-soft-ink) 40% 60%,
+    transparent 60% 80%,
+    var(--bth-soft-ink) 80%
+  ) !important;
+}
+
+.dark .ab .ab-post-stamp {
+  border-color: var(--bth-paper) !important;
+  background: var(--bth-surface-2) !important;
+}
+
+.dark .ab .ab-post-stamp span {
+  background: var(--bth-primary) !important;
+  color: var(--bth-on-primary) !important;
+}
+
+.dark .ab .ab-post-stamp :is(b, small) {
+  color: var(--bth-on-primary) !important;
+}
+
+.dark .ab .ab-land {
+  fill: var(--bth-surface-2) !important;
+  stroke: transparent !important;
+}
+
+.dark .ab .ab-park {
+  fill: #1e3a2e !important;
+  stroke: #2f5544 !important;
+}
+
+.dark .ab .ab-lake {
+  fill: #173a44 !important;
+  stroke: #2a6475 !important;
+}
+
+.dark .ab .ab-road-edge {
+  stroke: #0e1f1b !important;
+}
+
+.dark .ab .ab-road {
+  stroke: #2a4a40 !important;
+}
+
+.dark .ab .ab-ringroad-edge {
+  stroke: #6b5a2c !important;
+}
+
+.dark .ab .ab-ringroad {
+  stroke: #b99445 !important;
+}
+
+.dark .ab .ab-bridge-edge {
+  stroke: #0e1f1b !important;
+}
+
+.dark .ab .ab-bridge {
+  stroke: #2a4a40 !important;
+}
+
+.dark .ab .ab-rail-edge {
+  stroke: #0e1f1b !important;
+}
+
+.dark .ab .ab-rail {
+  stroke: #8fa39c !important;
+}
+
+.dark .ab .ab-tree {
+  fill: #3a6b4c !important;
+  opacity: 0.7 !important;
+}
+
+.dark .ab .ab-wave {
+  stroke: #4f8ea3 !important;
+}
+
+.dark .ab .ab-landmark path {
+  fill: var(--bth-surface-3) !important;
+  stroke: var(--bth-ink) !important;
+}
+
+.dark .ab .ab-map-note {
+  fill: var(--bth-soft-ink) !important;
+  stroke: var(--bth-surface-2) !important;
+}
+
+.dark .ab .ab-map-note.is-sea {
+  fill: #7fb2c2 !important;
+  stroke: none !important;
+}
+
+.dark .ab .ab-map-note.is-park {
+  fill: #8fb87a !important;
+  stroke: #1e3a2e !important;
+}
+
+.dark .ab .ab-map-note.is-road {
+  fill: var(--bth-gold) !important;
+  stroke: var(--bth-surface-2) !important;
+}
+
+.dark .ab .ab-compass circle {
+  fill: rgba(22, 42, 37, 0.9) !important;
+  stroke: var(--bth-ink) !important;
+}
+
+.dark .ab .ab-compass path {
+  fill: var(--bth-surface-3) !important;
+  stroke: var(--bth-ink) !important;
+}
+
+.dark .ab .ab-compass .is-dark {
+  fill: var(--bth-ink) !important;
+}
+
+.dark .ab .ab-compass text {
+  fill: var(--bth-ink) !important;
+}
+
+.dark .ab .ab-map-frame:after {
+  opacity: 0.25 !important;
+}
+
+.dark .sx .sx-sides caption {
+  border-color: var(--bth-line) !important;
+  color: var(--bth-soft-ink) !important;
+}
+
+.dark .sx .sx-sides th {
+  border-color: var(--bth-line-strong) !important;
+  color: var(--bth-accent) !important;
+}
+
+.dark .sx .sx-sides td {
+  border-bottom-color: var(--bth-line) !important;
+}
+
+.dark .sx .sx-sides .is-total td:nth-child(2n),
+.dark .sx .sx-sides.is-list .is-total td:nth-child(n + 2) {
+  border-color: var(--bth-line-strong) !important;
+}
+
+.dark .sx .sx-sides td.is-hot,
+.dark .sx .sx-sides .is-hot > td {
+  background: var(--bth-gold-soft) !important;
+  color: var(--bth-gold) !important;
+}
+
+.dark .sx .sx-sides td.is-hot *,
+.dark .sx .sx-sides .is-hot > td * {
+  color: inherit !important;
+}
+
+.dark .sx .sx-bz-lines button {
+  border-bottom-color: var(--bth-line) !important;
+  color: var(--bth-ink) !important;
+}
+
+.dark .sx .sx-bz-lines button:hover {
+  background: rgba(229, 182, 92, 0.16) !important;
+}
+
+.dark .sx .sx-bz-lines .is-clue,
+.dark .sx .sx-bz-lines .is-clue:hover {
+  background: var(--bth-gold-soft) !important;
+  color: var(--bth-gold) !important;
+}
+
+.dark .sx .sx-bz-lines :is(.is-clue, .is-wrong) * {
+  color: inherit !important;
+}
+
+.dark .sx .sx-bz-lines .is-wrong {
+  background: rgba(239, 141, 130, 0.2) !important;
+  color: var(--bth-ink) !important;
+}
+
+.dark .desk .desk-label :is(p, small, strong, b) {
+  color: var(--bth-soft-ink) !important;
+}
+
+.dark .desk .desk-notice :is(p, span, strong, b, small, i, em) {
+  color: var(--bth-soft-ink) !important;
+}
+
+.dark .desk .desk-notes a > span > span {
+  color: var(--bth-soft-ink) !important;
+}
+
+.dark .bg .bg-square button {
+  color: #0c1c18 !important;
+}
+
+.dark .bg .bg-square.is-start button {
+  color: var(--bth-hero-ink) !important;
+}
+
+.dark .bg .bg-square :is(.bg-mark, .bg-num) {
+  color: inherit !important;
+}
+
+.dark .bg .bg-square.is-finish :is(.bg-mark, .bg-num) {
+  background: #fff8e6 !important;
+  color: #1d1a14 !important;
+}
+
+.dark .nc-cities button:disabled {
+  opacity: 0.78 !important;
+}
+
+.dark .rs-choice label:has(> input:disabled) {
+  opacity: 0.78 !important;
 }

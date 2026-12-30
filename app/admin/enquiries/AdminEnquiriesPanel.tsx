@@ -63,6 +63,11 @@ const STATUS_META: Record<string, { label: string; className: string }> = {
 };
 
 const STATUS_ACTIONS: Record<string, { label: string; className: string }> = {
+  new: {
+    label: "Reopen",
+    className:
+      "border border-slate-300 bg-white text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-transparent dark:text-slate-200 dark:hover:bg-slate-800",
+  },
   contacted: {
     label: "Mark contacted",
     className:
