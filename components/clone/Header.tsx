@@ -2,7 +2,8 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { useCallback, useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import GitaMoment, { GitaTrigger } from "./GitaMoment";
 
 const PHONE_1 = { tel: "+916201167558", label: "+91 62011 67558" };
 const EMAIL = "bangaloretuitionhub@gmail.com";
@@ -632,6 +633,8 @@ export default function Header() {
   const pathname = usePathname();
   const [panelOpen, setPanelOpen] = useState(false);
   const [raised, setRaised] = useState(false);
+  const [gitaOpen, setGitaOpen] = useState(false);
+  const closeGita = useCallback(() => setGitaOpen(false), []);
 
   useEffect(() => {
     setPanelOpen(false);
@@ -654,15 +657,7 @@ export default function Header() {
             <Link href="/" className="sh-brand" aria-label="Bangalore Tuition Hub, home">
               <span className="sh-logo">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src="/logo.png" alt="" width={48} height={48} className="sh-logo-img dark:hidden" />
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  src="/dark_theme_logo.jpeg"
-                  alt=""
-                  width={48}
-                  height={48}
-                  className="sh-logo-img hidden dark:block"
-                />
+                <img src="/logo.png" alt="" width={48} height={48} className="sh-logo-img" />
               </span>
               <span className="sh-name">
                 <b>Bangalore Tuition Hub</b>
@@ -713,6 +708,9 @@ export default function Header() {
               <span className="sh-roomy">
                 <ThemeToggle buttonClassName="sh-icon" />
               </span>
+              <span className="sh-roomy">
+                <GitaTrigger variant="icon" onClick={() => setGitaOpen(true)} />
+              </span>
               <Link href="/tutor-verification" className="sh-ghost sh-tutor">
                 <GraduationCap />
                 <span className="sh-cta-long">Become a Tutor</span>
@@ -760,6 +758,13 @@ export default function Header() {
                 );
               })}
             </div>
+            <GitaTrigger
+              variant="card"
+              onClick={() => {
+                closePanel();
+                setGitaOpen(true);
+              }}
+            />
             <div className="sh-panel-actions">
               <Link href="/parent-enquiry" onClick={closePanel} className="sh-cta">
                 Book a free demo <ArrowRight />
@@ -782,6 +787,7 @@ export default function Header() {
           </div>
         )}
       </header>
+      <GitaMoment open={gitaOpen} onClose={closeGita} />
     </div>
   );
 }

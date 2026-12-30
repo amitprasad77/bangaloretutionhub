@@ -65,12 +65,38 @@ model TutorRegistration {
   availability        String?   // e.g., "evenings", "weekends"
   status              String    @default("new") // new, contacted, verified, rejected
   notes               String?
+  documentToken       String?   @unique
+  documentsSubmittedAt DateTime?
+  dateOfBirth         String?
+  gender              String?
+  alternatePhone      String?
+  fullAddress         String?
+  aadhaarNumber       String?
+  collegeName         String?
+  graduationYear      String?
+  qualificationMarks  String?
+  documents           TutorDocument[]
   createdAt           DateTime  @default(now())
   updatedAt           DateTime  @updatedAt
   
   @@index([status])
   @@index([createdAt])
   @@map("tutor_registrations")
+}
+
+model TutorDocument {
+  id          String            @id @default(cuid())
+  tutorId     String
+  tutor       TutorRegistration @relation(fields: [tutorId], references: [id], onDelete: Cascade)
+  kind        String // aadhaar, marksheet_10, marksheet_12, degree, other
+  fileName    String
+  mimeType    String
+  size        Int
+  storagePath String
+  createdAt   DateTime          @default(now())
+
+  @@index([tutorId])
+  @@map("tutor_documents")
 }
 
 // Subject Information

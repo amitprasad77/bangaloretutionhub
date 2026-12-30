@@ -1,5 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
+import { randomBytes } from "crypto";
 import { prisma } from "@/lib/prisma";
+import { notifyNewTutorRegistration } from "@/lib/notify";
 
 export async function POST(req: NextRequest) {
   try {
@@ -28,6 +30,8 @@ export async function POST(req: NextRequest) {
       );
     }
 
+    const documentToken = randomBytes(24).toString("base64url");
+
     // Create tutor registration
     const registration = await prisma.tutorRegistration.create({
       data: {
@@ -43,7 +47,25 @@ export async function POST(req: NextRequest) {
         currentlyWorking,
         availability,
         status: "new",
+        documentToken,
       },
+    });
+
+    const appUrl = (process.env.NEXT_PUBLIC_APP_URL || req.nextUrl.origin).replace(/\/+$/, "");
+
+    await notifyNewTutorRegistration({
+      fullName: fullName,
+      whatsappNumber: whatsappNumber,
+      email: registration.email,
+      teachingExperience: registration.teachingExperience,
+      qualification: registration.qualification,
+      subjects: registration.subjects,
+      boards: registration.boards,
+      preferredAreas: registration.preferredAreas,
+      teachingMode: registration.teachingMode,
+      currentlyWorking: registration.currentlyWorking,
+      availability: registration.availability,
+      documentsUrl: `${appUrl}/teacher/documents/${documentToken}`,
     });
 
     return NextResponse.json({ success: true, id: registration.id });

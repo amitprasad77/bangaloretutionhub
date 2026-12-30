@@ -10,6 +10,7 @@ export default async function AdminTutorsPage() {
 
   const rows = await prisma.tutorRegistration.findMany({
     orderBy: { createdAt: "desc" },
+    include: { documents: { orderBy: { createdAt: "asc" } } },
   });
 
   const tutors: AdminTutor[] = rows.map((t) => ({
@@ -26,6 +27,24 @@ export default async function AdminTutorsPage() {
     availability: t.availability,
     status: t.status,
     createdAt: t.createdAt.toISOString(),
+    documentToken: t.documentToken,
+    documentsSubmittedAt: t.documentsSubmittedAt ? t.documentsSubmittedAt.toISOString() : null,
+    dateOfBirth: t.dateOfBirth,
+    gender: t.gender,
+    alternatePhone: t.alternatePhone,
+    fullAddress: t.fullAddress,
+    aadhaarNumber: t.aadhaarNumber,
+    collegeName: t.collegeName,
+    graduationYear: t.graduationYear,
+    qualificationMarks: t.qualificationMarks,
+    documents: t.documents.map((doc) => ({
+      id: doc.id,
+      kind: doc.kind,
+      fileName: doc.fileName,
+      mimeType: doc.mimeType,
+      size: doc.size,
+      createdAt: doc.createdAt.toISOString(),
+    })),
   }));
 
   return (

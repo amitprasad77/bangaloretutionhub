@@ -2,7 +2,30 @@
 
 import { useMemo, useState } from "react";
 import Link from "next/link";
-import { BadgeCheck, Clock, ExternalLink, LogOut, Search, ShieldX } from "lucide-react";
+import {
+  BadgeCheck,
+  Check,
+  CheckCircle2,
+  Clock,
+  Copy,
+  ExternalLink,
+  FileText,
+  Loader2,
+  LogOut,
+  Search,
+  ShieldX,
+  Users,
+} from "lucide-react";
+import { documentKindLabel } from "@/lib/tutorDocumentKinds";
+
+export type AdminTutorDocument = {
+  id: string;
+  kind: string;
+  fileName: string;
+  mimeType: string;
+  size: number;
+  createdAt: string;
+};
 
 export type AdminTutor = {
   id: string;
@@ -18,6 +41,17 @@ export type AdminTutor = {
   availability: string | null;
   status: string;
   createdAt: string;
+  documentToken: string | null;
+  documentsSubmittedAt: string | null;
+  dateOfBirth: string | null;
+  gender: string | null;
+  alternatePhone: string | null;
+  fullAddress: string | null;
+  aadhaarNumber: string | null;
+  collegeName: string | null;
+  graduationYear: string | null;
+  qualificationMarks: string | null;
+  documents: AdminTutorDocument[];
 };
 
 const STATUS_META: Record<string, { label: string; className: string }> = {
@@ -62,6 +96,8 @@ export default function AdminTutorsPanel({
   const [filter, setFilter] = useState<"all" | "new" | "verified" | "rejected">("all");
   const [query, setQuery] = useState("");
   const [pendingId, setPendingId] = useState<string | null>(null);
+  const [linkingId, setLinkingId] = useState<string | null>(null);
+  const [copiedId, setCopiedId] = useState<string | null>(null);
   const [error, setError] = useState("");
 
   const counts = useMemo(
@@ -112,6 +148,50 @@ export default function AdminTutorsPanel({
     }
   }
 
+  async function copyUploadLink(tutor: AdminTutor) {
+    setLinkingId(tutor.id);
+    setError("");
+    try {
+      let token = tutor.documentToken;
+      if (!token) {
+        const res = await fetch(`/api/admin/tutors/${tutor.id}/document-link`, {
+          method: "POST",
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          setError(data.error || "Unable to create upload link.");
+          return;
+        }
+        token = data.token as string;
+        const createdToken = token;
+        setTutors((prev) =>
+          prev.map((t) => (t.id === tutor.id ? { ...t, documentToken: createdToken } : t))
+        );
+      }
+      const url = `${window.location.origin}/teacher/documents/${token}`;
+      try {
+        await navigator.clipboard.writeText(url);
+      } catch {
+        const textarea = document.createElement("textarea");
+        textarea.value = url;
+        textarea.style.position = "fixed";
+        textarea.style.opacity = "0";
+        document.body.appendChild(textarea);
+        textarea.select();
+        document.execCommand("copy");
+        document.body.removeChild(textarea);
+      }
+      setCopiedId(tutor.id);
+      window.setTimeout(() => {
+        setCopiedId((prev) => (prev === tutor.id ? null : prev));
+      }, 2500);
+    } catch {
+      setError("Something went wrong. Please try again.");
+    } finally {
+      setLinkingId(null);
+    }
+  }
+
   async function logout() {
     await fetch("/api/admin/logout", { method: "POST" });
     window.location.href = "/admin/login";
@@ -130,6 +210,12 @@ export default function AdminTutorsPanel({
           </p>
         </div>
         <div className="flex flex-wrap gap-2">
+          <Link
+            href="/admin/enquiries"
+            className="inline-flex items-center gap-2 rounded-xl border border-slate-300 bg-white px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200"
+          >
+            <Users className="h-4 w-4" /> Parent enquiries
+          </Link>
           <Link
             href="/"
             className="inline-flex items-center gap-2 rounded-xl border border-slate-300 bg-white px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200"
@@ -263,9 +349,109 @@ export default function AdminTutorsPanel({
                       </span>
                     ))}
                   </div>
+
+                  {(() => {
+                    const extraDetails: Array<[string, string | null]> = [
+                      ["Date of birth", tutor.dateOfBirth],
+                      ["Gender", tutor.gender],
+                      ["Alternate phone", tutor.alternatePhone],
+                      ["Aadhaar number", tutor.aadhaarNumber],
+                      ["Full address", tutor.fullAddress],
+                      ["College / university", tutor.collegeName],
+                      ["Graduation year", tutor.graduationYear],
+                      ["Qualification marks", tutor.qualificationMarks],
+                    ];
+                    const visibleDetails = extraDetails.filter(
+                      ([, value]) => value && value.trim()
+                    );
+                    if (visibleDetails.length === 0) return null;
+                    return (
+                      <div className="mt-4 rounded-xl border border-slate-200 bg-slate-50 p-4 dark:border-slate-800 dark:bg-slate-950/40">
+                        <p className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                          Extra details from upload form
+                        </p>
+                        <dl className="mt-3 grid gap-x-6 gap-y-2 text-sm sm:grid-cols-2">
+                          {visibleDetails.map(([label, value]) => (
+                            <div key={label} className="break-words">
+                              <dt className="inline font-semibold text-slate-800 dark:text-slate-100">
+                                {label}:
+                              </dt>{" "}
+                              <dd className="inline text-slate-600 dark:text-slate-300">{value}</dd>
+                            </div>
+                          ))}
+                        </dl>
+                      </div>
+                    );
+                  })()}
+
+                  <div className="mt-4 rounded-xl border border-slate-200 bg-slate-50 p-4 dark:border-slate-800 dark:bg-slate-950/40">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <p className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                        Verification documents
+                      </p>
+                      {tutor.documentsSubmittedAt ? (
+                        <span className="inline-flex items-center gap-1 rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-0.5 text-xs font-bold text-emerald-700 dark:border-emerald-500/30 dark:bg-emerald-500/10 dark:text-emerald-300">
+                          <CheckCircle2 className="h-3.5 w-3.5" />
+                          Submitted {formatDate(tutor.documentsSubmittedAt)}
+                        </span>
+                      ) : (
+                        <span className="rounded-full border border-amber-200 bg-amber-50 px-2.5 py-0.5 text-xs font-bold text-amber-700 dark:border-amber-500/30 dark:bg-amber-500/10 dark:text-amber-300">
+                          Not submitted yet
+                        </span>
+                      )}
+                    </div>
+                    {tutor.documents.length > 0 ? (
+                      <ul className="mt-3 grid gap-2 sm:grid-cols-2">
+                        {tutor.documents.map((doc) => (
+                          <li key={doc.id}>
+                            <a
+                              href={`/api/admin/documents/${doc.id}`}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="flex items-center gap-2.5 rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm transition hover:border-blue-300 hover:bg-blue-50/50 dark:border-slate-700 dark:bg-slate-900 dark:hover:border-blue-500/40 dark:hover:bg-blue-500/10"
+                            >
+                              <FileText className="h-4 w-4 shrink-0 text-blue-600 dark:text-blue-300" />
+                              <span className="min-w-0 flex-1">
+                                <span className="block truncate font-semibold text-slate-800 dark:text-slate-100">
+                                  {documentKindLabel(doc.kind)}
+                                </span>
+                                <span className="block truncate text-xs text-slate-500 dark:text-slate-400">
+                                  {doc.fileName}
+                                </span>
+                              </span>
+                              <ExternalLink className="h-3.5 w-3.5 shrink-0 text-slate-400" />
+                            </a>
+                          </li>
+                        ))}
+                      </ul>
+                    ) : (
+                      <p className="mt-2 text-sm text-slate-500 dark:text-slate-400">
+                        No files uploaded yet.
+                      </p>
+                    )}
+                  </div>
                 </div>
 
                 <div className="flex shrink-0 flex-wrap gap-2 lg:flex-col">
+                  <button
+                    type="button"
+                    disabled={linkingId === tutor.id}
+                    onClick={() => copyUploadLink(tutor)}
+                    className="inline-flex items-center justify-center gap-2 rounded-xl border border-blue-300 bg-white px-4 py-2 text-sm font-semibold text-blue-700 hover:bg-blue-50 disabled:opacity-60 dark:border-blue-500/40 dark:bg-transparent dark:text-blue-300 dark:hover:bg-blue-500/10"
+                  >
+                    {linkingId === tutor.id ? (
+                      <Loader2 className="h-4 w-4 animate-spin" />
+                    ) : copiedId === tutor.id ? (
+                      <Check className="h-4 w-4" />
+                    ) : (
+                      <Copy className="h-4 w-4" />
+                    )}
+                    {copiedId === tutor.id
+                      ? "Link copied"
+                      : tutor.documentToken
+                        ? "Copy upload link"
+                        : "Create upload link"}
+                  </button>
                   {tutor.status !== "verified" && (
                     <button
                       type="button"

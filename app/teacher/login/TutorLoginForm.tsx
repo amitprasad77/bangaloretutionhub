@@ -114,14 +114,7 @@ export default function TutorLoginForm() {
             alt="Bangalore Tuition Hub"
             width={48}
             height={48}
-            className="h-11 w-11 rounded-xl bg-white object-contain p-0.5 dark:hidden"
-          />
-          <img
-            src="/dark_theme_logo.jpeg"
-            alt="Bangalore Tuition Hub"
-            width={48}
-            height={48}
-            className="hidden h-11 w-11 rounded-xl bg-white object-contain p-0.5 dark:block"
+            className="h-11 w-11 rounded-xl object-contain"
           />
           <span className="text-lg font-bold">Bangalore Tuition Hub</span>
         </Link>
@@ -156,14 +149,7 @@ export default function TutorLoginForm() {
               alt="Bangalore Tuition Hub"
               width={48}
               height={48}
-              className="h-9 w-9 rounded-xl object-contain dark:hidden"
-            />
-            <img
-              src="/dark_theme_logo.jpeg"
-              alt="Bangalore Tuition Hub"
-              width={48}
-              height={48}
-              className="hidden h-9 w-9 rounded-xl object-contain dark:block"
+              className="h-9 w-9 rounded-xl object-contain"
             />
             <span className="text-sm font-bold text-slate-900 dark:text-white">
               Bangalore Tuition Hub

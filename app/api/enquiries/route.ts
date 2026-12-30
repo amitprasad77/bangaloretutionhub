@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
+import { notifyNewParentEnquiry } from "@/lib/notify";
 
 export async function POST(req: NextRequest) {
   try {
@@ -44,6 +45,21 @@ export async function POST(req: NextRequest) {
         notes: notes ? String(notes).trim() : null,
         status: "new",
       },
+    });
+
+    await notifyNewParentEnquiry({
+      parentName: enquiry.parentName,
+      parentPhone: enquiry.parentPhone,
+      parentEmail: enquiry.parentEmail,
+      studentName: enquiry.studentName,
+      class: enquiry.class,
+      board: enquiry.board,
+      subjects: enquiry.subjects,
+      area: enquiry.area,
+      preferredDays: enquiry.preferredDays,
+      preferredTime: enquiry.preferredTime,
+      mode: enquiry.mode,
+      notes: enquiry.notes,
     });
 
     return NextResponse.json({ success: true, id: enquiry.id });

@@ -18,3 +18,269 @@ html {
 .bth-ref-mount {
   display: contents;
 }
+
+/* A moment with the Gita */
+@font-face {
+  font-family: "Gita Sanskrit";
+  src: url("/fonts/tiro-devanagari-sanskrit.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  unicode-range: U+0900-097F, U+1CD0-1CF9, U+200C-200D, U+20A8, U+20B9, U+20F0, U+25CC, U+A830-A839, U+A8E0-A8FF;
+}
+
+.gita-trigger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  padding: 3px;
+  border: 1px solid rgba(214, 178, 118, 0.55);
+  border-radius: 50%;
+  background: radial-gradient(circle at 40% 15%, #2b3a6b, #0f1430 74%);
+  box-shadow: 0 3px 12px rgba(15, 26, 51, 0.22);
+  cursor: pointer;
+  transition: border-color 0.25s, box-shadow 0.25s, transform 0.25s;
+}
+.gita-trigger:hover {
+  border-color: #e2b96f;
+  box-shadow: 0 0 18px rgba(255, 185, 31, 0.35);
+  transform: translateY(-1px);
+}
+.gita-trigger-icon,
+.gita-trigger svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.gita-menu-card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 68px;
+  margin-top: 14px;
+  padding: 11px 14px;
+  border: 1px solid var(--sh-line, #e6ebf3);
+  border-radius: 18px;
+  background: linear-gradient(135deg, #fff9ec, #fff 55%, #f4f7ff);
+  color: #0f1a33;
+  text-align: left;
+  cursor: pointer;
+  transition: background 0.25s, border-color 0.25s;
+}
+.gita-menu-card:hover {
+  border-color: #1d4fd0;
+  background: linear-gradient(135deg, #fff6dd, #fff 55%, #eaf0ff);
+}
+.gita-menu-icon {
+  display: block;
+  flex: none;
+  width: 42px;
+  height: 42px;
+  padding: 3px;
+  border: 1px solid rgba(214, 178, 118, 0.55);
+  border-radius: 50%;
+  background: radial-gradient(circle at 40% 15%, #2b3a6b, #0f1430 74%);
+}
+.gita-menu-icon svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.gita-menu-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.gita-menu-copy strong {
+  font-size: 15px;
+  font-weight: 800;
+}
+.gita-menu-copy span {
+  font-size: 12.5px;
+  color: #5d687f;
+}
+.gita-menu-arrow {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  margin-left: auto;
+  color: #5d687f;
+}
+.dark .gita-menu-card {
+  border-color: rgba(160, 180, 220, 0.22);
+  background: linear-gradient(135deg, #1b2547, #131c36);
+  color: #eef2fb;
+}
+.dark .gita-menu-card:hover {
+  border-color: #9dbbff;
+  background: linear-gradient(135deg, #212d54, #16203e);
+}
+.dark .gita-menu-copy span,
+.dark .gita-menu-arrow {
+  color: #a9b6cf;
+}
+
+.gita-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 2000;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background: rgba(9, 14, 30, 0.58);
+  backdrop-filter: blur(10px);
+  opacity: 0;
+  transition: opacity 0.25s ease;
+}
+.gita-overlay[data-open="true"] {
+  opacity: 1;
+}
+.gita-card {
+  position: relative;
+  width: min(520px, 100%);
+  max-height: calc(100dvh - 48px);
+  overflow-y: auto;
+  padding: 38px 36px 30px;
+  color: #2a2233;
+  font-family: "Plus Jakarta Sans Variable", "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  background: radial-gradient(120% 120% at 10% 0%, #fffaf2, #f6e9d8 55%, #efdcc4);
+  border: 1px solid rgba(166, 120, 58, 0.28);
+  border-radius: 28px;
+  box-shadow: 0 40px 90px -30px rgba(15, 23, 42, 0.55), inset 0 1px 0 #fff;
+  transform: translateY(18px) scale(0.97);
+  transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.gita-overlay[data-open="true"] .gita-card {
+  transform: none;
+}
+.gita-kicker {
+  margin: 0 0 22px;
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 1.4;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: #9a5a3a;
+}
+.gita-sanskrit {
+  margin: 0 0 18px;
+  font-family: "Gita Sanskrit", "Noto Sans Devanagari", "Nirmala UI", Mangal, serif;
+  font-size: 22px;
+  line-height: 1.7;
+  color: #8a3b2e;
+  white-space: pre-line;
+}
+.gita-meaning {
+  margin: 0 0 22px;
+  font-size: 14px;
+  line-height: 1.8;
+  color: #5f5a6b;
+}
+.gita-reference {
+  margin: 0 0 22px;
+}
+.gita-close {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border: 1px solid rgba(166, 120, 58, 0.25);
+  border-radius: 50%;
+  color: #9a5a3a;
+  background: rgba(255, 255, 255, 0.6);
+  cursor: pointer;
+  transition: background 0.2s;
+}
+.gita-close:hover {
+  background: #fff;
+}
+.gita-next {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 46px;
+  padding: 0 22px;
+  border: 0;
+  border-radius: 999px;
+  background: #1d4fd0;
+  color: #fff;
+  font-size: 14px;
+  font-weight: 800;
+  cursor: pointer;
+  transition: background 0.2s, transform 0.2s;
+}
+.gita-next:hover {
+  background: #163fae;
+  transform: translateY(-1px);
+}
+.gita-trigger:focus-visible,
+.gita-menu-card:focus-visible,
+.gita-close:focus-visible,
+.gita-next:focus-visible {
+  outline: 2px solid #1d4fd0;
+  outline-offset: 2px;
+}
+
+.dark .gita-card {
+  color: #eef2fb;
+  background: radial-gradient(120% 120% at 10% 0%, #1c2547, #131a33 60%, #0e1428);
+  border-color: rgba(232, 210, 166, 0.22);
+  box-shadow: 0 40px 90px -30px rgba(0, 0, 0, 0.75), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+}
+.dark .gita-kicker {
+  color: #d9a441;
+}
+.dark .gita-sanskrit {
+  color: #f0c98a;
+}
+.dark .gita-meaning {
+  color: #b3bdd6;
+}
+.dark .gita-close {
+  color: #e8d2a6;
+  background: rgba(255, 255, 255, 0.06);
+  border-color: rgba(232, 210, 166, 0.25);
+}
+.dark .gita-close:hover {
+  background: rgba(255, 255, 255, 0.12);
+}
+.dark .gita-next {
+  background: #ffb91f;
+  color: #0f1a33;
+}
+.dark .gita-next:hover {
+  background: #f0a90a;
+}
+.dark .gita-trigger:focus-visible,
+.dark .gita-menu-card:focus-visible,
+.dark .gita-close:focus-visible,
+.dark .gita-next:focus-visible {
+  outline-color: #9dbbff;
+}
+
+@media (max-width: 480px) {
+  .gita-card {
+    padding: 32px 22px 24px;
+  }
+  .gita-sanskrit {
+    font-size: 19px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gita-trigger,
+  .gita-menu-card,
+  .gita-overlay,
+  .gita-card,
+  .gita-next {
+    transition: none;
+  }
+}
