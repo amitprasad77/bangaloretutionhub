@@ -249,7 +249,7 @@ export function TutorLoginSkeleton() {
       <Status label="Loading tutor login" />
       <aside
         aria-hidden="true"
-        className="relative hidden overflow-hidden bg-gradient-to-br from-indigo-700 via-indigo-800 to-slate-950 p-10 lg:flex lg:flex-col lg:justify-between"
+        className="bth-auth-side relative hidden overflow-hidden p-10 lg:flex lg:flex-col lg:justify-between"
       >
         <div className="flex items-center gap-3">
           <div className="h-12 w-12 animate-pulse rounded-2xl bg-white/20" />

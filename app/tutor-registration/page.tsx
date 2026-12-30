@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { Clock, Shield, MapPin } from "lucide-react";
+import { Clock, Shield, MapPin, Mail } from "lucide-react";
 import Link from "next/link";
 
 export default function TutorRegistrationPage() {
@@ -16,7 +16,7 @@ export default function TutorRegistrationPage() {
     subjects: [] as string[],
     boards: [] as string[],
     preferredAreas: [] as string[],
-    teachingMode: "home",
+    teachingMode: "",
     currentlyWorking: false,
     currentOccupation: "",
     availability: "",
@@ -27,6 +27,12 @@ export default function TutorRegistrationPage() {
   const experienceOptions = [
     "0 year", "1 year", "2 year", "3 year", "4 year", "5 year",
     "5+ years", "10+ years", "15+ years", "20+ years", "25+ years", "30+ years"
+  ];
+
+  const modeOptions = [
+    { value: "home", label: "Offline", hint: "At student's home", icon: "🏠" },
+    { value: "online", label: "Online", hint: "Live video classes", icon: "💻" },
+    { value: "both", label: "Both", hint: "Online or at home", icon: "🔁" },
   ];
 
   const occupationOptions = [
@@ -81,7 +87,14 @@ export default function TutorRegistrationPage() {
     setError("");
 
     // Validate
-    if (!formData.fullName || !formData.whatsappNumber || formData.preferredAreas.length === 0) {
+    if (
+      !formData.fullName ||
+      !formData.whatsappNumber ||
+      !formData.email ||
+      !/^\S+@\S+\.\S+$/.test(formData.email) ||
+      !formData.teachingMode ||
+      formData.preferredAreas.length === 0
+    ) {
       setError("Please fill all required fields");
       setLoading(false);
       return;
@@ -123,13 +136,13 @@ export default function TutorRegistrationPage() {
             Teach students <span className="text-blue-600 italic">near you</span>
           </h1>
           <p className="mb-8 text-lg text-slate-600">
-            Share five quick details. We match you with families in your area, then call you to
+            Share a few quick details. We match you with families in your area, then call you to
             finish your profile.
           </p>
 
           {/* Image Placeholder */}
           <div className="relative mb-8 overflow-hidden rounded-xl">
-            <div className="aspect-video bg-gradient-to-br from-blue-100 to-slate-100">
+            <div className="bth-soft-blue aspect-video">
               <div className="flex h-full items-end justify-center p-4">
                 <div className="rounded-lg bg-slate-900/80 px-4 py-2 text-center text-sm text-white backdrop-blur">
                   School teachers, lecturers, students and working professionals all teach with us.
@@ -252,10 +265,34 @@ export default function TutorRegistrationPage() {
                 </div>
               </div>
 
+              {/* Email */}
+              <div>
+                <label className="mb-2 block text-base font-semibold text-slate-900">
+                  3. Email address <span className="text-red-600">*</span>
+                </label>
+                <p className="mb-3 text-sm text-slate-600">
+                  We'll use this for login and important updates
+                </p>
+                <div className="relative">
+                  <span className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400">
+                    <Mail className="h-5 w-5" />
+                  </span>
+                  <input
+                    type="email"
+                    name="email"
+                    value={formData.email}
+                    onChange={handleInputChange}
+                    placeholder="e.g. priya@example.com"
+                    required
+                    className="w-full rounded-lg border border-slate-300 py-3 pl-12 pr-4 text-base focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20"
+                  />
+                </div>
+              </div>
+
               {/* Teaching Experience */}
               <div>
                 <label className="mb-3 block text-base font-semibold text-slate-900">
-                  3. Teaching experience <span className="text-red-600">*</span>
+                  4. Teaching experience <span className="text-red-600">*</span>
                 </label>
                 <div className="grid grid-cols-3 gap-2 sm:grid-cols-4">
                   {experienceOptions.map((exp) => (
@@ -278,7 +315,7 @@ export default function TutorRegistrationPage() {
               {/* Current Occupation */}
               <div>
                 <label className="mb-3 block text-base font-semibold text-slate-900">
-                  4. Current occupation <span className="text-red-600">*</span>
+                  5. Current occupation <span className="text-red-600">*</span>
                 </label>
                 <div className="grid grid-cols-3 gap-3">
                   {occupationOptions.map((occ) => (
@@ -306,10 +343,36 @@ export default function TutorRegistrationPage() {
                 </div>
               </div>
 
+              {/* Teaching Mode */}
+              <div>
+                <label className="mb-3 block text-base font-semibold text-slate-900">
+                  6. Teaching mode <span className="text-red-600">*</span>
+                </label>
+                <p className="mb-3 text-sm text-slate-600">How would you like to teach?</p>
+                <div className="grid grid-cols-3 gap-3">
+                  {modeOptions.map((mode) => (
+                    <button
+                      key={mode.value}
+                      type="button"
+                      onClick={() => setFormData(prev => ({ ...prev, teachingMode: mode.value }))}
+                      className={`flex flex-col items-center gap-2 rounded-lg border-2 p-4 transition ${
+                        formData.teachingMode === mode.value
+                          ? "border-blue-600 bg-blue-50 text-blue-700"
+                          : "border-slate-200 bg-white text-slate-700 hover:border-slate-300"
+                      }`}
+                    >
+                      <span className="text-2xl">{mode.icon}</span>
+                      <span className="text-center text-sm font-medium">{mode.label}</span>
+                      <span className="text-center text-xs text-slate-500">{mode.hint}</span>
+                    </button>
+                  ))}
+                </div>
+              </div>
+
               {/* Location */}
               <div>
                 <label className="mb-3 block text-base font-semibold text-slate-900">
-                  5. Your location <span className="text-red-600">*</span>
+                  7. Your location <span className="text-red-600">*</span>
                 </label>
                 <button
                   type="button"

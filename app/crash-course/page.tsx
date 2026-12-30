@@ -38,7 +38,7 @@ const COURSES = [
     ],
     enquiry:
       "/parent-enquiry?class=10&board=CBSE&subject=Maths&course=Class%2010%20Crash%20Course",
-    gradient: "linear-gradient(135deg, #fbbf24, #fb923c)",
+    gradient: "linear-gradient(135deg, #176b54, #2a908c)",
   },
   {
     id: "class-12",
@@ -56,7 +56,7 @@ const COURSES = [
     ],
     enquiry:
       "/parent-enquiry?class=12&board=CBSE&subject=Physics&course=Class%2012%20Crash%20Course",
-    gradient: "linear-gradient(135deg, #3b82f6, #6366f1)",
+    gradient: "linear-gradient(135deg, #c8643b, #d9a441)",
   },
   {
     id: "karnataka-state-board",
@@ -74,7 +74,7 @@ const COURSES = [
     ],
     enquiry:
       "/parent-enquiry?class=10&board=Karnataka%20State%20Board&subject=Maths&course=Karnataka%20State%20Board%20Crash%20Course",
-    gradient: "linear-gradient(135deg, #10b981, #14b8a6)",
+    gradient: "linear-gradient(135deg, #0f5743, #176b54)",
   },
   {
     id: "kcet",
@@ -92,7 +92,7 @@ const COURSES = [
     ],
     enquiry:
       "/parent-enquiry?class=12&subject=Physics&course=KCET%20Crash%20Course",
-    gradient: "linear-gradient(135deg, #8b5cf6, #a855f7)",
+    gradient: "linear-gradient(135deg, #8a4528, #c8643b)",
   },
 ];
 
@@ -125,7 +125,7 @@ export default function CrashCoursePage() {
       <Header />
 
       <main>
-        <section className="relative overflow-hidden bg-gradient-to-br from-amber-50 via-orange-50 to-white dark:from-slate-900 dark:via-slate-900 dark:to-slate-950">
+        <section className="bth-crash-hero-bg relative overflow-hidden">
           <div
             aria-hidden="true"
             className="pointer-events-none absolute -right-24 -top-24 h-72 w-72 rounded-full bg-amber-300/30 blur-3xl dark:bg-amber-500/10"
@@ -271,7 +271,7 @@ export default function CrashCoursePage() {
         </section>
 
         <section className="mx-auto max-w-6xl px-4 py-12 sm:px-6 lg:px-8 lg:py-16">
-          <div className="rounded-3xl bg-gradient-to-r from-stone-900 via-stone-900 to-amber-900 px-6 py-10 text-white sm:px-10">
+          <div className="bth-dark-banner rounded-3xl px-6 py-10 text-white sm:px-10">
             <div className="flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
               <div className="max-w-2xl">
                 <h2 className="text-2xl font-extrabold tracking-tight sm:text-3xl">

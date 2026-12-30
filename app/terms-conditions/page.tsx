@@ -21,9 +21,9 @@ export default function TermsConditionsPage() {
     <div className="min-h-screen bg-white dark:bg-[#141b27]">
       <Header />
       <main className="min-h-screen bg-slate-50 pb-24 text-slate-800 dark:bg-slate-950 dark:text-slate-100">
-        <section className="bg-slate-950 text-white">
+        <section className="bth-dark-banner text-white">
           <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6 lg:px-8">
-            <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-indigo-300">
+            <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-amber-200">
               Terms &amp; Conditions
             </p>
             <h1 className="mt-3 text-2xl font-extrabold tracking-tight sm:text-4xl">
@@ -89,8 +89,8 @@ export default function TermsConditionsPage() {
                   confirmation and before the first class.
                 </p>
               </div>
-              <div className="rounded-2xl border border-emerald-100 bg-emerald-50 p-4 dark:border-emerald-900/40 dark:bg-emerald-950/30">
-                <p className="text-xs font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-300">
+              <div className="rounded-2xl border border-amber-200 bg-amber-50 p-4 dark:border-amber-900/40 dark:bg-amber-950/30">
+                <p className="text-xs font-bold uppercase tracking-wider text-amber-800 dark:text-amber-300">
                   Month 2 onwards
                 </p>
                 <p className="mt-1 text-sm font-semibold text-slate-900 dark:text-white">

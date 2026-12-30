@@ -40,6 +40,7 @@ export default function RootLayout({
     <html lang="en-IN" suppressHydrationWarning>
       <head>
         <link rel="stylesheet" href="/ref.css" />
+        <link rel="stylesheet" href="/bth-theme.css" />
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
       </head>
       <body className={inter.className}>

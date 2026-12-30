@@ -23,7 +23,13 @@ export async function POST(req: NextRequest) {
     } = body;
 
     // Validate required fields
-    if (!fullName || !whatsappNumber || !preferredAreas || preferredAreas.length === 0) {
+    if (
+      !fullName ||
+      !whatsappNumber ||
+      !preferredAreas ||
+      preferredAreas.length === 0 ||
+      !["home", "online", "both"].includes(teachingMode)
+    ) {
       return NextResponse.json(
         { error: "Missing required fields" },
         { status: 400 }

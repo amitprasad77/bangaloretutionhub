@@ -283,7 +283,7 @@ export default function Homepage() {
           </div>
 
           <div className="relative">
-            <div className="absolute -inset-4 rounded-[3rem] bg-gradient-to-br from-amber-200/70 via-orange-100/60 to-teal-200/60 blur-2xl dark:from-amber-500/10 dark:via-orange-500/10 dark:to-teal-500/10" />
+            <div className="bth-hero-glow absolute -inset-4 rounded-[3rem] blur-2xl" />
             <div className="relative overflow-hidden rounded-[2.5rem] border-4 border-white bg-amber-50 shadow-2xl shadow-amber-900/10 dark:border-stone-800 dark:bg-stone-900">
               <img
                 src="/home/hero-illustration.webp"
@@ -679,7 +679,7 @@ export default function Homepage() {
 
       {/* Final CTA */}
       <section className="mx-auto max-w-6xl px-4 pb-20 sm:px-6">
-        <div className="relative overflow-hidden rounded-[2.5rem] bg-gradient-to-br from-amber-500 to-orange-500 px-6 py-12 text-center shadow-xl shadow-amber-500/25 sm:px-12">
+        <div className="bth-cta-gradient relative overflow-hidden rounded-[2.5rem] px-6 py-12 text-center shadow-xl shadow-amber-500/25 sm:px-12">
           <div className="pointer-events-none absolute -left-10 -top-10 h-40 w-40 rounded-full bg-white/20 blur-2xl" />
           <div className="pointer-events-none absolute -bottom-12 -right-8 h-48 w-48 rounded-full bg-white/15 blur-2xl" />
           <GraduationCap className="mx-auto h-10 w-10 text-white" />

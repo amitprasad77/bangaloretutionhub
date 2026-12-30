@@ -2,6 +2,12 @@ import nodemailer from "nodemailer";
 
 type Field = { label: string; value: string };
 
+const TEACHING_MODE_LABELS: Record<string, string> = {
+  home: "Offline (at student's home)",
+  online: "Online",
+  both: "Online + offline",
+};
+
 function escapeHtml(value: string) {
   return value.replace(/[&<>"']/g, (ch) => {
     switch (ch) {
@@ -88,7 +94,7 @@ export async function notifyNewTutorRegistration(tutor: {
         { label: "Subjects", value: tutor.subjects.join(", ") },
         { label: "Boards", value: tutor.boards.join(", ") },
         { label: "Areas", value: tutor.preferredAreas.join(", ") },
-        { label: "Mode", value: tutor.teachingMode },
+        { label: "Mode", value: TEACHING_MODE_LABELS[tutor.teachingMode] || tutor.teachingMode },
         { label: "Currently working", value: tutor.currentlyWorking ? "Yes" : "No" },
         { label: "Availability", value: tutor.availability || "" },
         { label: "Document upload link", value: tutor.documentsUrl || "" },
