@@ -5,6 +5,7 @@ import Footer from "@/components/clone/Footer";
 export const metadata = {
   title: "Thank You | Bangalore Tuition Hub",
   description: "Your enquiry has been received. Our team will contact you shortly.",
+  robots: { index: false, follow: false },
 };
 
 export default function ThankYouPage() {

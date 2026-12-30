@@ -5,6 +5,7 @@ export const metadata: Metadata = {
   title: "Tutor Login | Bangalore Tuition Hub",
   description:
     "Sign in to your Bangalore Tuition Hub tutor account with your registered email or WhatsApp number.",
+  robots: { index: false, follow: true },
 };
 
 export default function TutorLoginPage() {

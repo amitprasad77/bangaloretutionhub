@@ -5,6 +5,13 @@ import Header from "@/components/clone/Header";
 import Footer from "@/components/clone/Footer";
 import CloneEnhancer from "@/components/clone/CloneEnhancer";
 import Homepage from "@/components/home/Homepage";
+import SeoJsonLd from "@/components/SeoJsonLd";
+import {
+  buildPageMetadata,
+  clonePageJsonLd,
+  parseBlogDate,
+  withBrand,
+} from "@/lib/seo";
 
 type ClonePage = {
   title: string;
@@ -35,18 +42,14 @@ export function generateMetadata({ params }: { params: Params }): Metadata {
   const route = routeFromParams(params);
   const page = PAGES[route];
   if (!page) return {};
-  return {
-    title: page.title,
-    description: page.description,
-    alternates: { canonical: `/${route === "/" ? "" : route.slice(1)}` },
-    openGraph: {
-      title: page.title,
-      description: page.description,
-      siteName: "Bangalore Tuition Hub",
-      locale: "en_IN",
-      type: "website",
-    },
-  };
+  const isBlogPost = route.startsWith("/blogs/");
+  return buildPageMetadata({
+    title: withBrand(page.title),
+    description: page.description ?? "",
+    path: route,
+    type: isBlogPost ? "article" : "website",
+    publishedTime: isBlogPost ? parseBlogDate(page.mainHtml) : undefined,
+  });
 }
 
 export default function ClonePage({ params }: { params: Params }) {
@@ -54,9 +57,12 @@ export default function ClonePage({ params }: { params: Params }) {
   const page = PAGES[route];
   if (!page) notFound();
 
+  const schema = clonePageJsonLd(route, page, PAGES);
+
   if (route === "/") {
     return (
       <div className="min-h-screen">
+        <SeoJsonLd data={schema} />
         <Header />
         <Homepage />
         <Footer />
@@ -66,15 +72,19 @@ export default function ClonePage({ params }: { params: Params }) {
 
   if (page.bare) {
     return (
-      <div
-        className={page.wrapperClass}
-        dangerouslySetInnerHTML={{ __html: page.html ?? "" }}
-      />
+      <>
+        <SeoJsonLd data={schema} />
+        <div
+          className={page.wrapperClass}
+          dangerouslySetInnerHTML={{ __html: page.html ?? "" }}
+        />
+      </>
     );
   }
 
   return (
     <div className={page.wrapperClass}>
+      <SeoJsonLd data={schema} />
       <Header />
       <div dangerouslySetInnerHTML={{ __html: page.mainHtml ?? "" }} />
       {page.extraHtml && <div dangerouslySetInnerHTML={{ __html: page.extraHtml }} />}

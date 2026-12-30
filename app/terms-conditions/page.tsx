@@ -2,12 +2,14 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import Header from "@/components/clone/Header";
 import Footer from "@/components/clone/Footer";
+import { buildPageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = buildPageMetadata({
   title: "Parent Service and Onboarding Fee | Bangalore Tuition Hub",
   description:
     "Bangalore Tuition Hub parent service and onboarding fee — what you get, what you pay and when, and the terms to accept.",
-};
+  path: "/terms-conditions",
+});
 
 const cards = [
   { label: "1st Demo Session", value: "100% Free", note: "1 hour, zero upfront risk" },

@@ -14,12 +14,15 @@ import {
 } from "lucide-react";
 import Header from "@/components/clone/Header";
 import Footer from "@/components/clone/Footer";
+import SeoJsonLd from "@/components/SeoJsonLd";
+import { SITE_NAME, SITE_URL, absoluteUrl, buildPageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = buildPageMetadata({
   title: "Crash Course 2026 for Class 10, Class 12, Karnataka State Board & KCET",
   description:
     "Focused crash courses in Bangalore for Class 10, Class 12, Karnataka State Board (SSLC / PUC) and KCET. One-to-one revision at home or online with board-style practice and doubt clearing.",
-};
+  path: "/crash-course",
+});
 
 const COURSES = [
   {
@@ -119,9 +122,51 @@ const INCLUDED = [
   },
 ];
 
+const crashCourseJsonLd = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebPage",
+      "@id": `${absoluteUrl("/crash-course")}#webpage`,
+      url: absoluteUrl("/crash-course"),
+      name: "Crash Course 2026 for Class 10, Class 12, Karnataka State Board & KCET",
+      description:
+        "Focused crash courses in Bangalore for Class 10, Class 12, Karnataka State Board (SSLC / PUC) and KCET.",
+      isPartOf: { "@id": `${SITE_URL}/#website` },
+      about: { "@id": `${SITE_URL}/#organization` },
+      inLanguage: "en-IN",
+    },
+    {
+      "@type": "ItemList",
+      "@id": `${absoluteUrl("/crash-course")}#courses`,
+      name: "Crash courses in Bangalore",
+      itemListElement: COURSES.map((course, index) => ({
+        "@type": "ListItem",
+        position: index + 1,
+        item: {
+          "@type": "Course",
+          name: course.title,
+          description: course.description,
+          provider: {
+            "@type": "EducationalOrganization",
+            name: SITE_NAME,
+            url: SITE_URL,
+          },
+          hasCourseInstance: {
+            "@type": "CourseInstance",
+            courseMode: ["onsite", "online"],
+            location: { "@type": "Place", name: "Bengaluru, Karnataka, India" },
+          },
+        },
+      })),
+    },
+  ],
+};
+
 export default function CrashCoursePage() {
   return (
     <div className="min-h-screen bg-stone-50 font-sans text-stone-900 dark:bg-slate-950 dark:text-stone-100">
+      <SeoJsonLd data={crashCourseJsonLd} />
       <Header />
 
       <main>

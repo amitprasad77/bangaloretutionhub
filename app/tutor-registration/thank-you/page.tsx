@@ -1,6 +1,11 @@
 import Link from "next/link";
 import { CheckCircle } from "lucide-react";
 
+export const metadata = {
+  title: "Thank You for Registering | Bangalore Tuition Hub",
+  robots: { index: false, follow: false },
+};
+
 export default function ThankYouPage() {
   return (
     <div className="flex min-h-screen items-center justify-center bg-slate-50 px-4 py-12">

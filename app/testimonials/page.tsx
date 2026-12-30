@@ -4,14 +4,16 @@ import { ArrowRight, MessageCircle, Phone, Quote } from "lucide-react";
 import Header from "@/components/clone/Header";
 import Footer from "@/components/clone/Footer";
 import { prisma } from "@/lib/prisma";
+import { buildPageMetadata } from "@/lib/seo";
 
 export const dynamic = "force-dynamic";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = buildPageMetadata({
   title: "Testimonials | Bangalore Tuition Hub",
   description:
     "Feedback from parents and students who have used Bangalore Tuition Hub. We only publish reviews shared with us directly and with consent.",
-};
+  path: "/testimonials",
+});
 
 const WHATSAPP_FEEDBACK =
   "https://wa.me/917525864470?text=Hi%20Bangalore%20Tuition%20Hub%2C%20I%20would%20like%20to%20share%20feedback%20about%20my%20child%27s%20classes.";

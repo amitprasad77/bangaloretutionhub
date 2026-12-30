@@ -6,6 +6,7 @@ import { TutorDashboardView } from "../login/TutorLoginForm";
 export const metadata: Metadata = {
   title: "Tutor Dashboard | Bangalore Tuition Hub",
   description: "View your tutor verification status and teaching profile.",
+  robots: { index: false, follow: true },
 };
 
 export default function TutorDashboardPage() {

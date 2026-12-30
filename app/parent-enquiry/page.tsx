@@ -3,12 +3,14 @@ import { Suspense } from "react";
 import Header from "@/components/clone/Header";
 import Footer from "@/components/clone/Footer";
 import ParentEnquiryForm from "@/components/clone/ParentEnquiryForm";
+import { buildPageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = buildPageMetadata({
   title: "Request a Home Tutor in Bangalore | Parent Enquiry",
   description:
     "Tell us your child's class, board, subjects and locality, and Bangalore Tuition Hub will shortlist home or online tutors and arrange a demo class.",
-};
+  path: "/parent-enquiry",
+});
 
 export default function ParentEnquiryPage() {
   return (
