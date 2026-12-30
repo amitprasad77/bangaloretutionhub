@@ -155,7 +155,7 @@ export async function notifyNewParentEnquiry(enquiry: {
 }) {
   try {
     await sendAlert(
-      `New parent enquiry: ${enquiry.parentName} (Class ${enquiry.class}, ${enquiry.area})`,
+      `New parent enquiry: ${enquiry.parentName} (${enquiry.class}, ${enquiry.area})`,
       "New parent enquiry",
       [
         { label: "Parent", value: enquiry.parentName },

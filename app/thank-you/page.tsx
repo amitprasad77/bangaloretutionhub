@@ -25,8 +25,8 @@ export default function ThankYouPage() {
           <Link href="/" className="rounded-full bg-blue-600 px-6 py-3 text-sm font-bold text-white hover:bg-blue-700">
             Back to home
           </Link>
-          <a href="tel:+916201167558" className="rounded-full border border-slate-300 px-6 py-3 text-sm font-bold text-slate-700 hover:border-slate-400 dark:border-slate-700 dark:text-slate-200">
-            Call +91 62011 67558
+          <a href="tel:+917525864470" className="rounded-full border border-slate-300 px-6 py-3 text-sm font-bold text-slate-700 hover:border-slate-400 dark:border-slate-700 dark:text-slate-200">
+            Call +91 75258 64470 / +91 62011 67558
           </a>
         </div>
       </main>

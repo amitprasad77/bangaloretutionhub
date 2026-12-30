@@ -2,7 +2,6 @@
 
 import { useEffect } from "react";
 import * as P from "@/lib/clone/pricing";
-import { SAMPLE_TUTORS, type SampleTutor } from "@/lib/clone/sampleTutors";
 
 type Cleanup = () => void;
 
@@ -176,268 +175,6 @@ function setupTabs(cleanup: Cleanup[]) {
   });
 }
 
-function tutorModeLabel(mode: SampleTutor["mode"]) {
-  if (mode === "online") return "Online";
-  if (mode === "both") return "At home and online";
-  return "At home";
-}
-
-function tutorTone(name: string) {
-  return name.split("").reduce((sum, ch) => sum + ch.charCodeAt(0), 0) % 5;
-}
-
-function tutorInitials(name: string) {
-  return name
-    .split(/\s+/)
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((word) => word[0])
-    .join("")
-    .toUpperCase();
-}
-
-function tutorIsNew(createdAt: string) {
-  return Date.now() - new Date(createdAt).getTime() < 30 * 86400000;
-}
-
-function tutorBookUrl(tutor: SampleTutor) {
-  const params = new URLSearchParams();
-  if (tutor.subjects[0]) params.set("subject", tutor.subjects[0]);
-  if (tutor.area) params.set("area", tutor.area);
-  params.set("tutor", tutor.name);
-  return `/parent-enquiry?${params.toString()}`;
-}
-
-function tutorCardHtml(tutor: SampleTutor, index: number) {
-  const shown = tutor.subjects.slice(0, 3);
-  const more = tutor.subjects.length - shown.length;
-  const waText = encodeURIComponent(
-    `Hello Bangalore Tuition Hub, I would like to know more about tutor ${tutor.name}.`
-  );
-  return `<li class="hm-id is-tone-${tutorTone(tutor.name)}" style="--i:${index % 4}" data-tutor-id="${escapeHtml(tutor.id)}">
-    <article aria-label="${escapeHtml(tutor.name)}, tutor">
-      <div class="hm-id-band" aria-hidden="true"><span>Bangalore Tuition Hub</span><b>Tutor</b></div>
-      <div class="hm-id-face">
-        <div class="hm-id-photo"><span aria-hidden="true">${escapeHtml(tutorInitials(tutor.name))}</span></div>
-        ${tutor.verified ? '<span class="hm-id-stamp" title="Verified tutor">Verified</span>' : ""}
-        ${tutorIsNew(tutor.createdAt) ? '<span class="hm-id-new">New</span>' : ""}
-      </div>
-      <div class="hm-id-body">
-        <h3>${escapeHtml(tutor.name)}</h3>
-        <p class="hm-id-subject">${shown
-          .map((subject) => `<span>${escapeHtml(subject)}</span>`)
-          .join("")}${more > 0 ? `<small>+${more} more</small>` : ""}</p>
-        <dl>
-          <div><dt>Area</dt><dd>${escapeHtml(tutor.area)}</dd></div>
-          <div><dt>Experience</dt><dd>${escapeHtml(tutor.experience)}</dd></div>
-          <div><dt>Teaches</dt><dd>${escapeHtml(tutorModeLabel(tutor.mode))}</dd></div>
-          <div><dt>Studied</dt><dd>${escapeHtml(tutor.qualification)}</dd></div>
-        </dl>
-        <p class="hm-id-line">${escapeHtml(tutor.tagline)}</p>
-        <i class="hm-id-code" aria-hidden="true"></i>
-        <div class="hm-id-actions">
-          <button type="button" class="hm-button is-blue" data-tutor-book>Ask for a demo</button>
-          <div>
-            <button type="button" data-tutor-view>View profile</button>
-            <a href="https://wa.me/916201167558?text=${waText}" target="_blank" rel="noopener noreferrer">WhatsApp</a>
-          </div>
-        </div>
-      </div>
-    </article>
-  </li>`;
-}
-
-function setupHomeTutors(cleanup: Cleanup[]) {
-  const section = document.querySelector<HTMLElement>("#tutors.hm-staff");
-  if (!section) return;
-  const list = section.querySelector<HTMLUListElement>(".hm-ids");
-  if (!list) return;
-  const search = section.querySelector<HTMLInputElement>(".hm-staff-search input");
-  const chips = Array.from(section.querySelectorAll<HTMLButtonElement>(".hm-staff-chips button"));
-  const verifiedChip = chips.find((chip) => /verified/i.test(chip.textContent || ""));
-  const onlineChip = chips.find((chip) => /online/i.test(chip.textContent || ""));
-
-  let query = "";
-  let verifiedOnly = false;
-  let onlineOnly = false;
-  let modal: HTMLElement | null = null;
-
-  const closeModal = () => {
-    if (modal) {
-      modal.remove();
-      modal = null;
-    }
-  };
-
-  const empty = document.createElement("div");
-  empty.className = "hm-staff-empty";
-  empty.hidden = true;
-  empty.innerHTML = `<p><strong>No tutors found</strong>Try another subject or area, or clear the filters.</p><div><button type="button" class="hm-button is-line" data-clear-tutors>Clear filters</button></div>`;
-  list.insertAdjacentElement("afterend", empty);
-
-  const openProfile = (tutor: SampleTutor) => {
-    closeModal();
-    const dark = document.documentElement.classList.contains("dark");
-    const surface = dark ? "#17213a" : "#ffffff";
-    const ink = dark ? "#edf2ff" : "#101a32";
-    const soft = dark ? "#a9b6d3" : "#5d687f";
-    const badge = tutor.verified ? "Verified tutor" : "Profile under verification";
-    const safeBook = escapeHtml(tutorBookUrl(tutor));
-    const waText = encodeURIComponent(
-      `Hello Bangalore Tuition Hub, I would like to know more about tutor ${tutor.name}.`
-    );
-    modal = document.createElement("div");
-    modal.setAttribute("role", "dialog");
-    modal.setAttribute("aria-modal", "true");
-    modal.setAttribute("aria-label", `${tutor.name} profile`);
-    modal.style.cssText =
-      "position:fixed;inset:0;z-index:1000;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(15,23,42,.65);backdrop-filter:blur(3px)";
-    modal.innerHTML = `<div style="width:100%;max-width:500px;max-height:90vh;overflow:auto;border-radius:20px;padding:24px;background:${surface};color:${ink};box-shadow:0 24px 70px rgba(0,0,0,.35);font-family:inherit">
-      <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:16px">
-        <div>
-          <p style="margin:0 0 6px;font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:${tutor.verified ? "#13805c" : "#b45309"}">${escapeHtml(badge)}</p>
-          <h2 style="margin:0;font-size:26px;line-height:1.2">${escapeHtml(tutor.name)}</h2>
-          <p style="margin:6px 0 0;font-size:15px;color:${soft}">${escapeHtml(tutor.category)}</p>
-        </div>
-        <button type="button" data-close style="border:0;background:transparent;color:${ink};font-size:28px;line-height:1;cursor:pointer;padding:0 4px" aria-label="Close profile">&times;</button>
-      </div>
-      <p style="margin:16px 0 0;font-size:15px;line-height:1.55;color:${soft}">${escapeHtml(tutor.tagline)}</p>
-      <div style="display:grid;gap:10px;margin-top:18px;padding-top:16px;border-top:1px dashed ${dark ? "#33415f" : "#e3d8c7"};font-size:15px">
-        <div><b>Subjects:</b> ${escapeHtml(tutor.subjects.join(", "))}</div>
-        <div><b>Area:</b> ${escapeHtml(tutor.locations.join(", "))}</div>
-        <div><b>Experience:</b> ${escapeHtml(tutor.experience)}</div>
-        <div><b>Teaches:</b> ${escapeHtml(tutorModeLabel(tutor.mode))}</div>
-        <div><b>Qualification:</b> ${escapeHtml(tutor.qualification)}</div>
-      </div>
-      <div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:22px">
-        <a class="hm-button is-blue" style="flex:1 1 180px" href="${safeBook}">Ask for a demo</a>
-        <a class="hm-button is-line" style="flex:1 1 140px" href="https://wa.me/916201167558?text=${waText}" target="_blank" rel="noopener noreferrer">WhatsApp</a>
-      </div>
-    </div>`;
-    document.body.appendChild(modal);
-    modal.addEventListener("click", (e) => {
-      if (e.target === modal) closeModal();
-    });
-    modal.querySelector<HTMLButtonElement>("[data-close]")?.addEventListener("click", closeModal);
-    modal.querySelector<HTMLAnchorElement>("a.hm-button")?.addEventListener("click", closeModal);
-  };
-
-  const onModalKey = (e: KeyboardEvent) => {
-    if (e.key === "Escape") closeModal();
-  };
-  document.addEventListener("keydown", onModalKey);
-  cleanup.push(() => {
-    document.removeEventListener("keydown", onModalKey);
-    closeModal();
-    empty.remove();
-  });
-
-  const render = () => {
-    const needle = query.trim().toLowerCase();
-    const visible = SAMPLE_TUTORS.filter((tutor) => {
-      if (verifiedOnly && !tutor.verified) return false;
-      if (onlineOnly && tutor.mode === "home") return false;
-      if (!needle) return true;
-      const haystack = [
-        tutor.name,
-        tutor.category,
-        tutor.area,
-        ...tutor.subjects,
-        ...tutor.locations,
-        tutorModeLabel(tutor.mode),
-      ]
-        .join(" ")
-        .toLowerCase();
-      return haystack.includes(needle);
-    });
-
-    list.classList.remove("is-loading");
-    list.removeAttribute("aria-busy");
-    list.setAttribute("aria-label", "Tutors");
-    if (visible.length) {
-      list.hidden = false;
-      empty.hidden = true;
-      list.innerHTML = visible.map(tutorCardHtml).join("");
-    } else {
-      list.innerHTML = "";
-      list.hidden = true;
-      empty.hidden = false;
-    }
-    verifiedChip?.setAttribute("aria-pressed", String(verifiedOnly));
-    onlineChip?.setAttribute("aria-pressed", String(onlineOnly));
-  };
-
-  if (search) {
-    search.value = "";
-    on(
-      search,
-      "input",
-      () => {
-        query = search.value;
-        render();
-      },
-      cleanup
-    );
-  }
-  if (verifiedChip) {
-    on(
-      verifiedChip,
-      "click",
-      () => {
-        verifiedOnly = !verifiedOnly;
-        render();
-      },
-      cleanup
-    );
-  }
-  if (onlineChip) {
-    on(
-      onlineChip,
-      "click",
-      () => {
-        onlineOnly = !onlineOnly;
-        render();
-      },
-      cleanup
-    );
-  }
-
-  on(
-    list,
-    "click",
-    (e) => {
-      const target = e.target as HTMLElement;
-      const item = target.closest<HTMLElement>("[data-tutor-id]");
-      const tutor = item && SAMPLE_TUTORS.find((t) => t.id === item.dataset.tutorId);
-      if (!tutor) return;
-      if (target.closest("[data-tutor-book]")) {
-        window.location.href = tutorBookUrl(tutor);
-        return;
-      }
-      if (target.closest("[data-tutor-view]")) {
-        openProfile(tutor);
-      }
-    },
-    cleanup
-  );
-
-  on(
-    empty,
-    "click",
-    (e) => {
-      if (!(e.target as HTMLElement).closest("[data-clear-tutors]")) return;
-      query = "";
-      verifiedOnly = false;
-      onlineOnly = false;
-      if (search) search.value = "";
-      render();
-    },
-    cleanup
-  );
-
-  render();
-}
-
 function setupHome(cleanup: Cleanup[]) {
   const ask = document.querySelector<HTMLFormElement>("form.hm-ask");
   if (ask) {
@@ -570,264 +307,7 @@ function setupHome(cleanup: Cleanup[]) {
     });
   }
 
-  setupHomeTutors(cleanup);
-  setupSlamBook(cleanup);
   setupPricingToggle(cleanup);
-}
-
-function setupSlamBook(cleanup: Cleanup[]) {
-  const section = document.querySelector<HTMLElement>("#reviews .sb");
-  if (!section) return;
-  const book = section.querySelector<HTMLElement>(".sb-book");
-  if (!book) return;
-  const leaves = Array.from(book.querySelectorAll<HTMLElement>(":scope > .sb-leaf"));
-  const bases = Array.from(book.querySelectorAll<HTMLElement>(":scope > .sb-page.is-base"));
-  if (!leaves.length) return;
-  const i = leaves.length;
-  const pageCount = i + 1;
-
-  const signatureButtons = Array.from(
-    section.querySelectorAll<HTMLButtonElement>(".sb-signatures li button")
-  );
-  const names = signatureButtons.map((b) => (b.textContent || "").trim());
-
-  let studentStart: number | null = null;
-  leaves.forEach((leaf, o) => {
-    const facts = leaf.querySelector<HTMLElement>(".sb-page.sb-left .sb-facts dl");
-    if (!facts || studentStart !== null) return;
-    const rows = Array.from(facts.querySelectorAll("div"));
-    const isStudent = rows.some((row) => {
-      const dt = row.querySelector("dt")?.textContent?.trim().toLowerCase();
-      const dd = row.querySelector("dd")?.textContent?.trim().toLowerCase();
-      return dt === "i am a" && dd === "student";
-    });
-    if (isStudent) studentStart = o + 1;
-  });
-
-  let at = 0;
-
-  const render = (from: number) => {
-    const dist = Math.abs(at - from);
-    const gap = dist > 1 ? Math.min(80, 480 / dist) : 0;
-    leaves.forEach((leaf, o) => {
-      const turned = at > o;
-      leaf.classList.toggle("is-turned", turned);
-      leaf.style.setProperty("--z", String(turned ? o + 1 : i - o));
-      let wait = 0;
-      if (at > from && o >= from && o < at) wait = (o - from) * gap;
-      else if (at < from && o >= at && o < from) wait = (from - 1 - o) * gap;
-      leaf.style.setProperty("--wait", `${wait}ms`);
-
-      const pages = Array.from(leaf.querySelectorAll<HTMLElement>(":scope > .sb-page"));
-      pages.forEach((page, idx) => {
-        const pageIndex = o + idx;
-        if (pageIndex === at) page.removeAttribute("inert");
-        else page.setAttribute("inert", "");
-      });
-    });
-    bases.forEach((page, idx) => {
-      const pageIndex = idx === 0 ? 0 : i;
-      if (pageIndex === at) page.removeAttribute("inert");
-      else page.setAttribute("inert", "");
-    });
-
-    const flags = Array.from(section.querySelectorAll<HTMLButtonElement>(".sb-flags button"));
-    const starts = flags.map((btn) => {
-      const label = (btn.textContent || "").trim();
-      if (label === "Signatures") return 0;
-      if (label === "Parents") return 1;
-      if (label === "Students") return studentStart ?? 0;
-      return i;
-    });
-    let activeFlag = 0;
-    starts.forEach((s, idx) => {
-      if (s <= at) activeFlag = idx;
-    });
-    flags.forEach((btn, idx) => {
-      if (idx === activeFlag) btn.setAttribute("aria-current", "true");
-      else btn.removeAttribute("aria-current");
-    });
-
-    const turn = section.querySelector<HTMLElement>(".sb-turn");
-    if (turn) {
-      const btns = turn.querySelectorAll<HTMLButtonElement>("button");
-      if (btns[0]) btns[0].disabled = at === 0;
-      if (btns[1]) btns[1].disabled = at === i;
-      const p = turn.querySelector("p");
-      if (p) {
-        const label = at === 0 ? "Signatures" : at === i ? "Your page" : names[at - 1] || "Review";
-        p.innerHTML = `<b></b> <span></span>`;
-        const bEl = p.querySelector("b");
-        const spanEl = p.querySelector("span");
-        if (bEl) bEl.textContent = label;
-        if (spanEl) spanEl.textContent = `Page ${at + 1} of ${pageCount}`;
-      }
-    }
-  };
-
-  const setAt = (next: number) => {
-    const clamped = Math.max(0, Math.min(i, next));
-    if (clamped === at) return;
-    const from = at;
-    at = clamped;
-    render(from);
-  };
-
-  signatureButtons.forEach((btn, idx) => {
-    on(btn, "click", () => setAt(idx + 1), cleanup);
-  });
-
-  const turn = section.querySelector<HTMLElement>(".sb-turn");
-  if (turn) {
-    const btns = turn.querySelectorAll<HTMLButtonElement>("button");
-    if (btns[0]) on(btns[0], "click", () => setAt(at - 1), cleanup);
-    if (btns[1]) on(btns[1], "click", () => setAt(at + 1), cleanup);
-  }
-
-  const flags = Array.from(section.querySelectorAll<HTMLButtonElement>(".sb-flags button"));
-  const starts = flags.map((btn) => {
-    const label = (btn.textContent || "").trim();
-    if (label === "Signatures") return 0;
-    if (label === "Parents") return 1;
-    if (label === "Students") return studentStart ?? 0;
-    return i;
-  });
-  flags.forEach((btn, idx) => {
-    on(btn, "click", () => setAt(starts[idx]), cleanup);
-  });
-
-  const starters = Array.from(
-    section.querySelectorAll<HTMLButtonElement>(".sb-starters li button")
-  );
-  const textarea = section.querySelector<HTMLTextAreaElement>("#sb-own-words");
-  const note = section.querySelector<HTMLElement>("#sb-note");
-  starters.forEach((btn) => {
-    on(
-      btn,
-      "click",
-      () => {
-        if (!textarea) return;
-        const raw = (btn.textContent || "").replace(/…$/, "");
-        textarea.value = raw;
-        textarea.focus();
-        textarea.dispatchEvent(new Event("input", { bubbles: true }));
-      },
-      cleanup
-    );
-  });
-
-  const yours = section.querySelector<HTMLElement>(".sb-yours");
-  if (yours) {
-    const who = Array.from(yours.querySelectorAll<HTMLButtonElement>(".sb-who button"));
-    const pens = Array.from(yours.querySelectorAll<HTMLButtonElement>(".sb-pens button"));
-    const nameInput = yours.querySelector<HTMLInputElement>("#sb-name");
-    const classInput = yours.querySelector<HTMLInputElement>("#sb-class");
-    const sendSlot = yours.querySelector<HTMLElement>(".sb-send");
-    const sendHtml = sendSlot ? sendSlot.outerHTML : "";
-    const sendIcon = sendSlot?.querySelector("svg")?.outerHTML || "";
-
-    who.forEach((btn) => {
-      on(
-        btn,
-        "click",
-        () => {
-          who.forEach((b) => b.setAttribute("aria-pressed", String(b === btn)));
-        },
-        cleanup
-      );
-    });
-    pens.forEach((btn, idx) => {
-      on(
-        btn,
-        "click",
-        () => {
-          pens.forEach((b) => b.setAttribute("aria-pressed", String(b === btn)));
-          yours.classList.remove("sb-ink-0", "sb-ink-1", "sb-ink-2", "sb-ink-3");
-          yours.classList.add(`sb-ink-${idx}`);
-        },
-        cleanup
-      );
-    });
-
-    const updateSend = () => {
-      if (!textarea || !note) return;
-      const words = textarea.value.trim();
-      const by =
-        (yours.querySelector<HTMLButtonElement>(".sb-who button[aria-pressed='true']")?.textContent || "Parent")
-          .trim()
-          .toLowerCase();
-      const current = yours.querySelector<HTMLElement>(".sb-send");
-      if (!current) return;
-      if (words.length > 0) {
-        const lines = [
-          "A page for your slam book:",
-          `I am a: ${by}`,
-          nameInput?.value.trim() ? `Name: ${nameInput.value.trim()}` : "",
-          classInput?.value.trim() ? `Class: ${classInput.value.trim()}` : "",
-          `In my words: ${words}`,
-        ].filter(Boolean);
-        const href = `https://wa.me/916201167558?text=${encodeURIComponent(lines.join("\n"))}`;
-        const a = document.createElement("a");
-        a.className = "sb-send";
-        a.href = href;
-        a.target = "_blank";
-        a.rel = "noopener noreferrer";
-        a.innerHTML = `${sendIcon} Send my page`;
-        current.replaceWith(a);
-        note.textContent = "Opens in your WhatsApp. Nothing is published from here.";
-      } else if (current.tagName === "A") {
-        current.outerHTML = sendHtml;
-      }
-    };
-
-    if (textarea) {
-      on(textarea, "input", updateSend, cleanup);
-    }
-    [nameInput, classInput].forEach((inp) => {
-      if (inp) on(inp, "input", updateSend, cleanup);
-    });
-    yours.addEventListener("click", (e) => {
-      const target = e.target as HTMLElement;
-      const send = target.closest<HTMLElement>(".sb-send");
-      if (send && send.tagName === "BUTTON") {
-        e.preventDefault();
-        if (note) note.textContent = "Write a line first, then send it.";
-        textarea?.focus();
-      }
-    });
-    cleanup.push(() => undefined);
-  }
-
-  const cover = section.querySelector<HTMLElement>(".sb-cover");
-  let touchStart: { x: number; y: number } | null = null;
-  on(
-    cover,
-    "touchstart",
-    (e) => {
-      const t = e.touches[0];
-      touchStart = (e.target as HTMLElement).closest("input, textarea")
-        ? null
-        : { x: t.clientX, y: t.clientY };
-    },
-    cleanup
-  );
-  on(
-    cover,
-    "touchend",
-    (e) => {
-      if (!touchStart) return;
-      const t = e.changedTouches[0];
-      const dx = t.clientX - touchStart.x;
-      const dy = t.clientY - touchStart.y;
-      touchStart = null;
-      if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy) * 1.5) {
-        setAt(dx < 0 ? at + 1 : at - 1);
-      }
-    },
-    cleanup
-  );
-
-  render(0);
 }
 
 function setupPricingToggle(cleanup: Cleanup[]) {
@@ -1635,7 +1115,7 @@ function setupFindTutor() {
       if (send) {
         const wa = send.querySelector<HTMLAnchorElement>("a.cl-button");
         if (wa) {
-          wa.href = `https://wa.me/916201167558?text=${encodeURIComponent(
+          wa.href = `https://wa.me/917525864470?text=${encodeURIComponent(
             `Hello Bangalore Tuition Hub. Wanted: ${text}`
           )}`;
         }
@@ -1759,7 +1239,7 @@ const GE_TOPICS: Record<
     about: "Classes we already have with you",
     hint: "For example: We are travelling next week. Can the classes be moved?",
     trains: [
-      { board: "PARENT LOGIN", text: "Classes and attendance", to: "/parent/login" },
+      { board: "HOW IT WORKS", text: "How classes and updates work", to: "/how-it-works" },
       { board: "PARENT FAQS", text: "Missed classes, tests, tutors", to: "/parent-faqs" },
       { board: "CONTACT DETAILS", text: "Call us about today's class", to: "/contact-details" },
     ],
@@ -1787,7 +1267,7 @@ const GE_TOPICS: Record<
 const GE_CITIES = [
   {
     name: "Bangalore",
-    whatsapp: "https://wa.me/916201167558",
+    whatsapp: "https://wa.me/917525864470",
     email: "bangaloretuitionhub@gmail.com",
   },
 ];
@@ -2838,9 +2318,9 @@ function setupExamPreparation(cleanup: Cleanup[]) {
 }
 
 const REVISION_RING_SVG =
-  '<svg viewBox="0 0 260 100" class="desk-doodle " aria-hidden="true" focusable="false"><use href="/assets/doodles-P7jki-lE.svg#ring" width="260" height="100"></use></svg>';
+  '<svg viewBox="0 0 260 100" class="desk-doodle " aria-hidden="true" focusable="false"><use href="/images/bth/doodles.svg#ring" width="260" height="100"></use></svg>';
 const DOODLE_TICK =
-  '<svg viewBox="0 0 64 56" class="desk-doodle " aria-hidden="true" focusable="false"><use href="/assets/doodles-P7jki-lE.svg#tick" width="64" height="56"></use></svg>';
+  '<svg viewBox="0 0 64 56" class="desk-doodle " aria-hidden="true" focusable="false"><use href="/images/bth/doodles.svg#tick" width="64" height="56"></use></svg>';
 
 const STUDY_CLASSES = [
   {
@@ -3175,7 +2655,7 @@ function setupStudyTips(cleanup: Cleanup[]) {
       const text = wrong || right ? line.slice(2) : line;
       const icon =
         wrong || right
-          ? `<svg viewBox="0 0 ${right ? "64 56" : "56 56"}" class="desk-doodle absolute right-0 top-1 w-6" aria-hidden="true" focusable="false"><use href="/assets/doodles-P7jki-lE.svg#${
+          ? `<svg viewBox="0 0 ${right ? "64 56" : "56 56"}" class="desk-doodle absolute right-0 top-1 w-6" aria-hidden="true" focusable="false"><use href="/images/bth/doodles.svg#${
               right ? "tick" : "cross"
             }" width="${right ? "64" : "56"}" height="${right ? "56" : "56"}"></use></svg>`
           : "";
@@ -3495,7 +2975,7 @@ function setupParentFaqs(cleanup: Cleanup[]) {
             .map((faq) => folderHtml(faq, openFaq === faq.q))
             .join("")}`;
         } else {
-          searchTray.innerHTML = `<p class="fc-tray-head">${FILE_QUESTION_SVG}Search results</p><p class="fc-empty">No file matches. Try another word, or ask us: <a href="tel:+916201167558" class="fc-link">+91 62011 67558</a> or <a href="https://wa.me/916201167558" target="_blank" rel="noopener noreferrer" class="fc-link">WhatsApp</a>.</p>`;
+          searchTray.innerHTML = `<p class="fc-tray-head">${FILE_QUESTION_SVG}Search results</p><p class="fc-empty">No file matches. Try another word, or ask us: <a href="tel:+917525864470" class="fc-link">+91 75258 64470 / +91 62011 67558</a> or <a href="https://wa.me/917525864470" target="_blank" rel="noopener noreferrer" class="fc-link">WhatsApp</a>.</p>`;
         }
       }
     } else if (searchTray) {
@@ -3822,7 +3302,7 @@ function setupTutorFaqs(cleanup: Cleanup[]) {
       if (!emptyEl) {
         emptyEl = document.createElement("p");
         emptyEl.className = "rv-empty";
-        emptyEl.innerHTML = `No card says that. Call or WhatsApp <a class="rv-link" href="tel:+916201167558">+91 62011 67558</a>, and we will answer it.`;
+        emptyEl.innerHTML = `No card says that. Call or WhatsApp <a class="rv-link" href="tel:+917525864470">+91 75258 64470 / +91 62011 67558</a>, and we will answer it.`;
         list.insertAdjacentElement("afterend", emptyEl);
       }
     } else if (emptyEl) {
@@ -3962,7 +3442,7 @@ function setupHowItWorks(cleanup: Cleanup[]) {
     shortlist: { to: "/parent-faqs", label: "What the profiles show" },
     demo: { to: "/parent-enquiry", label: "Book the free demo" },
     confirm: { to: "/plans-and-fees", label: "See the monthly fee" },
-    classes: { to: "/parent-dashboard", label: "See the Parents Dashboard" },
+    classes: { to: "/why-choose-us", label: "Class updates for parents" },
     tests: { to: "/plans-and-fees", label: "Compare the plans" },
     adjust: { to: "/terms-conditions", label: "Read the terms" },
   };
@@ -4135,7 +3615,7 @@ function setupContactDetails(cleanup: Cleanup[]) {
     "2": { led: "COMING SOON", led2: "UP & KOLKATA" },
     "3": { led: "EMAIL", led2: "WRITE TO US" },
     "4": { led: "NEW STUDENT", led2: "ENQUIRY FORM" },
-    "5": { led: "PARENT", led2: "LOGIN" },
+    "5": { led: "PARENT", led2: "SUPPORT" },
     "6": { led: "TUTOR", led2: "REGISTRATION" },
     "7": { led: "ANY QUESTION", led2: "ASK US" },
   };
@@ -4422,171 +3902,6 @@ function setupContactDetails(cleanup: Cleanup[]) {
   });
 }
 
-const SUBJECT_LABS: Record<string, string[]> = {
-  "/maths-home-tuition-bangalore": ["dr", "wr"],
-  "/physics-home-tuition-bangalore": ["mr"],
-  "/chemistry-home-tuition-bangalore": ["br", "kr"],
-  "/biology-home-tuition-bangalore": ["Ar", "Er"],
-  "/english-tuition-bangalore": ["Gr", "Ur", "Kr"],
-  "/science-tuition-bangalore": ["tl", "il", "rl"],
-  "/social-science-tuition-bangalore": ["jl", "wl", "Nl", "Tl"],
-  "/hindi-tuition-bangalore": ["Pl", "Ll", "Hl", "Ol"],
-  "/kannada-tuition-bangalore": ["Dl", "Gl", "Vl", "Jl", "Ql", "Ul"],
-  "/accounts-tuition-bangalore": ["ac", "nc", "ic", "rc", "lc", "dc"],
-  "/economics-tuition-bangalore": ["bc", "yc", "kc", "wc", "vc", "Nc"],
-  "/business-studies-tuition-bangalore": ["Ac", "Pc", "Ic", "Lc", "Bc", "Hc"],
-};
-
-type RefRoot = { render: (node: unknown) => void; unmount: () => void };
-type RefRuntime = {
-  React: { createElement: (type: unknown, props?: unknown) => unknown };
-  ReactDOM: { createRoot: (el: Element) => RefRoot };
-};
-let refLabsPromise: Promise<Record<string, unknown>> | null = null;
-
-function loadRefLabs() {
-  if (!refLabsPromise) {
-    const dynImport = new Function("u", "return import(u)") as (
-      url: string
-    ) => Promise<Record<string, unknown>>;
-    refLabsPromise = dynImport("/assets/__labs.js");
-  }
-  return refLabsPromise;
-}
-
-function setupSubjectLabs(route: string, cleanup: Cleanup[]) {
-  const names = SUBJECT_LABS[route];
-  if (!names) return;
-  const boxes = Array.from(document.querySelectorAll<HTMLElement>("main .sx-lab-box"));
-  if (!boxes.length) return;
-  let cancelled = false;
-  const roots: RefRoot[] = [];
-  cleanup.push(() => {
-    cancelled = true;
-    roots.forEach((root) => {
-      try {
-        root.unmount();
-      } catch {
-        // root may already be unmounted by navigation
-      }
-    });
-  });
-  loadRefLabs()
-    .then((labs) => {
-      if (cancelled) return;
-      const runtime = (window as unknown as { __BTH_REF?: RefRuntime }).__BTH_REF;
-      if (!runtime) return;
-      boxes.forEach((box, idx) => {
-        const name = names[idx];
-        const Component = name ? labs[`__${name}`] : null;
-        if (typeof Component !== "function") return;
-        const mount = document.createElement("div");
-        mount.className = "bth-ref-mount";
-        box.replaceWith(mount);
-        const root = runtime.ReactDOM.createRoot(mount);
-        roots.push(root);
-        root.render(runtime.React.createElement(Component));
-      });
-    })
-    .catch(() => {});
-}
-
-function mountRefNode(url: string, name: string, target: Element, cleanup: Cleanup[]) {
-  let cancelled = false;
-  let root: RefRoot | null = null;
-  cleanup.push(() => {
-    cancelled = true;
-    if (root) {
-      try {
-        root.unmount();
-      } catch {
-        // root may already be unmounted by navigation
-      }
-    }
-  });
-  const dynImport = new Function("u", "return import(u)") as (
-    moduleUrl: string
-  ) => Promise<Record<string, unknown>>;
-  dynImport(url)
-    .then((mod) => {
-      if (cancelled) return;
-      const runtime = (window as unknown as { __BTH_REF?: RefRuntime }).__BTH_REF;
-      const Component = mod[name];
-      if (!runtime || typeof Component !== "function") return;
-      const mount = document.createElement("div");
-      mount.className = "bth-ref-mount";
-      target.replaceWith(mount);
-      root = runtime.ReactDOM.createRoot(mount);
-      root.render(runtime.React.createElement(Component));
-    })
-    .catch(() => {});
-}
-
-const BOARD_WIDGETS: Record<string, { url: string; name: string; anchor: string }> = {
-  "/icse-tuition-bangalore": {
-    url: "/assets/__bth_icse.js",
-    name: "__BthIcseSlips",
-    anchor: "main section.lib-paper",
-  },
-  "/karnataka-state-board-tuition-bangalore": {
-    url: "/assets/__bth_karnataka.js",
-    name: "__BthKsPlatform",
-    anchor: "main section.ks-platform",
-  },
-  "/ib-tuition-bangalore": {
-    url: "/assets/__bth_ib.js",
-    name: "__BthIbPoints",
-    anchor: "main .bp-points",
-  },
-  "/igcse-tuition-bangalore": {
-    url: "/assets/__bth_igcse.js",
-    name: "__BthIgcseQuiz",
-    anchor: "main .omr-quiz",
-  },
-  "/nios-tuition-bangalore": {
-    url: "/assets/__bth_nios.js",
-    name: "__BthNiosPlanner",
-    anchor: "main section.cal-planner",
-  },
-};
-
-function setupBoardWidgets(route: string, cleanup: Cleanup[]) {
-  const config = BOARD_WIDGETS[route];
-  if (!config) return;
-  const anchor = document.querySelector<HTMLElement>(config.anchor);
-  if (!anchor) return;
-  const target = anchor.tagName === "SECTION" ? anchor : anchor.closest("section");
-  if (!target) return;
-  let cancelled = false;
-  let root: RefRoot | null = null;
-  cleanup.push(() => {
-    cancelled = true;
-    if (root) {
-      try {
-        root.unmount();
-      } catch {
-        // root may already be unmounted by navigation
-      }
-    }
-  });
-  const dynImport = new Function("u", "return import(u)") as (
-    url: string
-  ) => Promise<Record<string, unknown>>;
-  dynImport(config.url)
-    .then((mod) => {
-      if (cancelled) return;
-      const runtime = (window as unknown as { __BTH_REF?: RefRuntime }).__BTH_REF;
-      const Component = mod[config.name];
-      if (!runtime || typeof Component !== "function") return;
-      const mount = document.createElement("div");
-      mount.className = "bth-ref-mount";
-      target.replaceWith(mount);
-      root = runtime.ReactDOM.createRoot(mount);
-      root.render(runtime.React.createElement(Component));
-    })
-    .catch(() => {});
-}
-
 function setupCbse(cleanup: Cleanup[]) {
   const navLinks = Array.from(
     document.querySelectorAll<HTMLAnchorElement>("main .tb-contents a[href^='#']")
@@ -4647,9 +3962,6 @@ function setupCbse(cleanup: Cleanup[]) {
 }
 
 function setupAboutUs(cleanup: Cleanup[]) {
-  const map = document.querySelector<HTMLElement>("main .ab-map");
-  if (map) mountRefNode("/assets/__bth_about.js", "__BthAboutMap", map, cleanup);
-
   const stage = document.querySelector<HTMLElement>(".ab-vcard-stage");
   if (!stage) return;
   const card = stage.querySelector<HTMLElement>(".ab-vcard");
@@ -4688,9 +4000,6 @@ function setupAboutUs(cleanup: Cleanup[]) {
 }
 
 function setupAreas(cleanup: Cleanup[]) {
-  const stage = document.querySelector<HTMLElement>("main .nc-stage");
-  if (stage) mountRefNode("/assets/__bth_areas.js", "__BthAreasStage", stage, cleanup);
-
   const slugify = (text: string) =>
     text
       .toLowerCase()
@@ -4782,7 +4091,6 @@ export default function CloneEnhancer({ route }: { route: string }) {
     if (route === "/online-tuition-bangalore") setupOnlineTuition();
     if (route === "/find-a-tutor") setupFindTutor();
     if (route === "/general-enquiry") setupGeneralEnquiry(cleanup);
-    if (route === "/testimonials") setupSlamBook(cleanup);
     if (route === "/become-a-tutor") setupBecomeTutor(cleanup);
     if (route === "/tutor-benefits") setupTutorBenefits(cleanup);
     if (route === "/exam-preparation") setupExamPreparation(cleanup);
@@ -4798,8 +4106,6 @@ export default function CloneEnhancer({ route }: { route: string }) {
     if (route === "/about-us") setupAboutUs(cleanup);
     if (route === "/areas-we-serve") setupAreas(cleanup);
     if (route.startsWith("/blogs/")) setupBlogDetail(cleanup);
-    setupBoardWidgets(route, cleanup);
-    setupSubjectLabs(route, cleanup);
     return () => cleanup.forEach((fn) => fn());
   }, [route]);
 

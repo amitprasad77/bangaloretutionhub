@@ -510,7 +510,7 @@ export function TutorDashboardView() {
                 will update your profile.
               </p>
               <a
-                href="https://wa.me/916201167558"
+                href="https://wa.me/917525864470"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="mt-4 inline-flex items-center gap-2 rounded-xl bg-emerald-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-emerald-700"

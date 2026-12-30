@@ -4,6 +4,7 @@ import pagesData from "@/lib/clone/pages.json";
 import Header from "@/components/clone/Header";
 import Footer from "@/components/clone/Footer";
 import CloneEnhancer from "@/components/clone/CloneEnhancer";
+import Homepage from "@/components/home/Homepage";
 
 type ClonePage = {
   title: string;
@@ -52,6 +53,16 @@ export default function ClonePage({ params }: { params: Params }) {
   const route = routeFromParams(params);
   const page = PAGES[route];
   if (!page) notFound();
+
+  if (route === "/") {
+    return (
+      <div className="min-h-screen">
+        <Header />
+        <Homepage />
+        <Footer />
+      </div>
+    );
+  }
 
   if (page.bare) {
     return (

@@ -4,8 +4,11 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import GitaMoment, { GitaTrigger } from "./GitaMoment";
+import CrashCourseFloat from "./CrashCourseFloat";
 
-const PHONE_1 = { tel: "+916201167558", label: "+91 62011 67558" };
+const PHONE_1 = { tel: "+917525864470", label: "+91 75258 64470" };
+const PHONE_2 = { tel: "+916201167558", label: "+91 62011 67558" };
+const PHONE_LABELS = `${PHONE_1.label} / ${PHONE_2.label}`;
 const EMAIL = "bangaloretuitionhub@gmail.com";
 
 type MenuLink = { to: string; title: string; text: string; photo?: string };
@@ -16,11 +19,11 @@ const ABOUT_MENU: MenuDef = {
   id: "about-menu",
   label: "About Us",
   links: [
-    { to: "/about-us", title: "About Bangalore Tuition Hub", text: "Who we are, and where we teach", photo: "/assets/menu-about-Ccl0O_Xq.webp" },
+    { to: "/about-us", title: "About Bangalore Tuition Hub", text: "Who we are, and where we teach", photo: "/images/bth/menu-about.svg" },
     { to: "/our-approach", title: "Our Approach", text: "Measured for one child, step by step" },
     { to: "/why-choose-us", title: "Why Choose Us", text: "Our reasons, and how to check them" },
   ],
-  foot: { href: `tel:${PHONE_1.tel}`, label: `Call or WhatsApp ${PHONE_1.label}` },
+  foot: { href: `tel:${PHONE_1.tel}`, label: `Call or WhatsApp ${PHONE_LABELS}` },
 };
 
 const TUTOR_MENU: MenuDef = {
@@ -55,12 +58,12 @@ const BOARDS_MENU: MenuDef = {
   label: "Boards",
   wide: true,
   links: [
-    { to: "/cbse-tuition-bangalore", title: "CBSE", text: "NCERT books, Classes 1 to 12", photo: "/assets/menu-cbse-BtXghHxx.webp" },
-    { to: "/icse-tuition-bangalore", title: "ICSE and ISC", text: "Strong English, three sciences", photo: "/assets/menu-icse-C38kTPbm.webp" },
-    { to: "/igcse-tuition-bangalore", title: "IGCSE", text: "Cambridge, Core and Extended", photo: "/assets/menu-igcse-DZZe68bE.webp" },
-    { to: "/ib-tuition-bangalore", title: "IB", text: "Diploma, MYP and PYP", photo: "/assets/menu-ib-Dwk5yoRc.webp" },
-    { to: "/karnataka-state-board-tuition-bangalore", title: "Karnataka State Board", text: "SSLC, 1st PUC and 2nd PUC", photo: "/assets/menu-karnataka-DXAU2sJq.webp" },
-    { to: "/nios-tuition-bangalore", title: "NIOS", text: "Open schooling, 10 and 12", photo: "/assets/menu-nios-CxgQ23CL.webp" },
+    { to: "/cbse-tuition-bangalore", title: "CBSE", text: "NCERT books, Classes 1 to 12", photo: "/images/bth/menu-cbse.svg" },
+    { to: "/icse-tuition-bangalore", title: "ICSE and ISC", text: "Strong English, three sciences", photo: "/images/bth/menu-icse.svg" },
+    { to: "/igcse-tuition-bangalore", title: "IGCSE", text: "Cambridge, Core and Extended", photo: "/images/bth/menu-igcse.svg" },
+    { to: "/ib-tuition-bangalore", title: "IB", text: "Diploma, MYP and PYP", photo: "/images/bth/menu-ib.svg" },
+    { to: "/karnataka-state-board-tuition-bangalore", title: "Karnataka State Board", text: "SSLC, 1st PUC and 2nd PUC", photo: "/images/bth/menu-karnataka.svg" },
+    { to: "/nios-tuition-bangalore", title: "NIOS", text: "Open schooling, 10 and 12", photo: "/images/bth/menu-nios.svg" },
   ],
   foot: { to: "/boards", label: "Not sure? Compare all six boards" },
 };
@@ -72,7 +75,7 @@ const CONTACT_MENU: MenuDef = {
     { to: "/contact-details", title: "Contact Details", text: "Phone, WhatsApp and email" },
     { to: "/general-enquiry", title: "General Enquiry", text: "Ask us any question" },
   ],
-  foot: { href: `tel:${PHONE_1.tel}`, label: `Call ${PHONE_1.label}` },
+  foot: { href: `tel:${PHONE_1.tel}`, label: `Call ${PHONE_LABELS}` },
 };
 
 const RESOURCES_MENU: MenuDef = {
@@ -82,6 +85,7 @@ const RESOURCES_MENU: MenuDef = {
     { to: "/blogs", title: "Educational Blogs", text: "Articles for parents and students" },
     { to: "/study-tips", title: "Study Tips", text: "Timetables, revision dates and subject-wise tips" },
     { to: "/exam-preparation", title: "Exam Preparation", text: "2027 board dates, a study plan and checklist" },
+    { to: "/testimonials", title: "Testimonials", text: "What parents and students say" },
   ],
   foot: { href: "/#faqs", label: "Questions parents ask (FAQ)" },
 };
@@ -98,8 +102,8 @@ const NAV: NavEntry[] = [
   { id: "parents", kind: "menu", menu: PARENT_MENU },
   { id: "subjects", kind: "hash", label: "Subjects", hash: "/#subjects" },
   { id: "boards", kind: "menu", menu: BOARDS_MENU },
+  { id: "crash-course", kind: "link", label: "Crash Course", to: "/crash-course", mobileLabel: "Crash Course 2026" },
   { id: "areas", kind: "link", label: "Areas", to: "/areas-we-serve", mobileLabel: "Areas We Serve" },
-  { id: "testimonials", kind: "link", label: "Testimonials", to: "/testimonials" },
   { id: "resources", kind: "menu", menu: RESOURCES_MENU },
   { id: "contact", kind: "menu", menu: CONTACT_MENU },
 ];
@@ -683,7 +687,7 @@ export default function Header() {
                       key={entry.id}
                       href={entry.to}
                       aria-current={active ? "page" : undefined}
-                      className={`sh-link${active ? " is-active" : ""}`}
+                      className={`sh-link${active ? " is-active" : ""}${entry.id === "crash-course" ? " is-crash" : ""}`}
                     >
                       {entry.label}
                     </Link>
@@ -746,8 +750,18 @@ export default function Header() {
                 }
                 if (entry.kind === "link") {
                   return (
-                    <Link key={entry.id} href={entry.to} onClick={closePanel} className="sh-row">
-                      {entry.label}
+                    <Link
+                      key={entry.id}
+                      href={entry.to}
+                      onClick={closePanel}
+                      className={`sh-row${entry.id === "crash-course" ? " is-crash" : ""}`}
+                    >
+                      <span>{entry.mobileLabel || entry.label}</span>
+                      {entry.id === "crash-course" && (
+                        <span className="rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-wide text-amber-800 dark:bg-amber-500/15 dark:text-amber-300">
+                          New
+                        </span>
+                      )}
                     </Link>
                   );
                 }
@@ -777,7 +791,7 @@ export default function Header() {
             <div className="sh-panel-contact">
               <a href={`tel:${PHONE_1.tel}`}>
                 <PhoneIcon />
-                {PHONE_1.label}
+                {PHONE_LABELS}
               </a>
               <a href={`mailto:${EMAIL}`}>
                 <MailIcon />
@@ -787,6 +801,9 @@ export default function Header() {
           </div>
         )}
       </header>
+      {!pathname.startsWith("/teacher") &&
+        !pathname.startsWith("/admin") &&
+        pathname !== "/crash-course" && <CrashCourseFloat />}
       <GitaMoment open={gitaOpen} onClose={closeGita} />
     </div>
   );

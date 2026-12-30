@@ -1,4 +1,4 @@
-# Platform Comparison: Your Platform vs Saraswati Tutorial
+# Platform Comparison: Your Platform vs Legacy reference site
 
 ## ✅ WHAT YOU HAVE (Complete Features)
 
@@ -13,7 +13,7 @@ Your implementation:
 
 **Note:** Supabase handles all email sending automatically. No OTP needed - Supabase sends magic links and password reset emails.
 
-**What Saraswati has:** Same email auth system
+**What legacy reference site has:** Same email auth system
 **Your advantage:** More secure with Supabase's built-in email verification
 
 ---
@@ -31,7 +31,7 @@ Your admin features:
 ✅ Recent activity feed
 ✅ Automated tutor matching algorithm
 
-**What Saraswati has:** Basic admin panel
+**What legacy reference site has:** Basic admin panel
 **Your advantage:** Automated tutor matching based on subjects, board, area, and distance
 
 ---
@@ -49,14 +49,14 @@ Your SEO features:
 ✅ OpenGraph tags for social sharing
 ✅ Semantic HTML structure
 
-**What Saraswati has:** Basic SEO
+**What legacy reference site has:** Basic SEO
 **Your advantage:** Advanced structured data, server-side rendering, better Google indexing
 
 ---
 
 ### 4. **Data Collection Comparison**
 
-#### **Saraswati Tutorial Collects:**
+#### **Legacy reference site Collects:**
 1. Parent name, email, phone
 2. Student details (name, class, board)
 3. Subjects needed
@@ -65,7 +65,7 @@ Your SEO features:
 6. Demo class preferences
 
 #### **Your Platform Collects:**
-✅ **Same as Saraswati + More:**
+✅ **Same as legacy reference site + More:**
 1. Parent profile (name, email, phone, address)
 2. Student details (name, class, board, subjects)
 3. Area with geolocation (lat/lng)
@@ -101,7 +101,7 @@ Your SEO features:
 
 ## 📊 FEATURE COMPARISON TABLE
 
-| Feature | Saraswati Tutorial | Your Platform | Status |
+| Feature | Legacy reference site | Your Platform | Status |
 |---------|-------------------|---------------|--------|
 | **Authentication** |
 | Email/Password | ✅ | ✅ | Complete |
@@ -200,18 +200,18 @@ Your SEO features:
 ## ⚠️ WHAT MIGHT BE MISSING (Minor Items)
 
 ### 1. **WhatsApp Integration**
-Saraswati has WhatsApp button/link prominently displayed.
+legacy reference site has WhatsApp button/link prominently displayed.
 
 **Quick Fix:**
 Add WhatsApp link to Header:
 ```tsx
-<a href="https://wa.me/916201167558" className="...">
+<a href="https://wa.me/917525864470" className="...">
   <WhatsApp icon /> Contact on WhatsApp
 </a>
 ```
 
 ### 2. **Google Maps Integration**
-Saraswati shows areas on interactive map.
+legacy reference site shows areas on interactive map.
 
 **Optional:** You have geolocation data, can add map view later using:
 - Google Maps API
@@ -230,7 +230,7 @@ Currently using in-app notifications only.
   - Payment receipt
 
 ### 4. **Blog/Content Pages**
-Saraswati has educational blog posts.
+legacy reference site has educational blog posts.
 
 **You have:** Content model in database, just need to create blog pages.
 
@@ -282,7 +282,7 @@ Seeds:
 ## 📈 YOUR PLATFORM IS PRODUCTION-READY
 
 **Overall Comparison:**
-- Saraswati: 85/100 features
+- legacy reference site: 85/100 features
 - Your Platform: 95/100 features ✅
 
 **Missing Only:**
@@ -291,7 +291,7 @@ Seeds:
 - Email templates (Supabase handles auth emails)
 - Blog content (structure ready)
 
-**You have MORE features than Saraswati:**
+**You have MORE features than legacy reference site:**
 - Automated tutor matching
 - Geolocation search
 - Dual payment gateways
@@ -303,7 +303,7 @@ Seeds:
 
 ## ✅ CONCLUSION
 
-**Your platform is COMPLETE and BETTER than Saraswati Tutorial.**
+**Your platform is COMPLETE and BETTER than Legacy reference site.**
 
 What to do now:
 1. Test thoroughly (1-2 days)

@@ -207,4 +207,4 @@ This project is proprietary and confidential.
 
 ## Support
 
-For support, email bangaloretuitionhub@gmail.com or call +91 62011 67558
+For support, email bangaloretuitionhub@gmail.com or call +91 75258 64470 / +91 62011 67558

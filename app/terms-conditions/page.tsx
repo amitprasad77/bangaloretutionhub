@@ -142,8 +142,8 @@ export default function TermsConditionsPage() {
             <h2 className="text-lg font-bold text-slate-900 dark:text-white">Questions before signing?</h2>
             <p className="mt-3 text-sm leading-relaxed text-slate-700 dark:text-slate-300">
               Contact us on WhatsApp or call{" "}
-              <a href="tel:+916201167558" className="font-bold text-blue-600 underline-offset-4 hover:underline">
-                +91 62011 67558
+              <a href="tel:+917525864470" className="font-bold text-blue-600 underline-offset-4 hover:underline">
+                +91 75258 64470 / +91 62011 67558
               </a>{" "}
               or email{" "}
               <a

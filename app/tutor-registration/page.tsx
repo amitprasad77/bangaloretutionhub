@@ -402,7 +402,7 @@ export default function TutorRegistrationPage() {
                     Join our tutor community. We don't share your number with anyone else.
                   </p>
                   <a
-                    href="https://wa.me/916201167558?text=Hi, I'm interested in teaching opportunities"
+                    href="https://wa.me/917525864470?text=Hi, I'm interested in teaching opportunities"
                     target="_blank"
                     rel="noopener noreferrer"
                     className="inline-flex items-center gap-2 rounded-full bg-green-600 px-6 py-2.5 text-sm font-semibold text-white hover:bg-green-700"

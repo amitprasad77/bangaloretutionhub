@@ -49,12 +49,14 @@ export default function ParentEnquiryForm() {
     const sub = params.get("subject");
     const area = params.get("area");
     const board = params.get("board");
+    const course = params.get("course");
     setForm((prev) => ({
       ...prev,
       className: cls ? (cls === "Degree Courses" ? "Degree Courses" : `Class ${cls}`) : prev.className,
       subjects: sub && sub !== "all subjects" ? [sub] : prev.subjects,
       area: area && area !== "Bangalore" ? area : prev.area,
       board: board && BOARDS.includes(board) ? board : prev.board,
+      notes: course ? `I'm interested in the ${course}.` : prev.notes,
     }));
   }, [params]);
 
@@ -337,12 +339,12 @@ export default function ParentEnquiryForm() {
             {loading ? "Submitting..." : "Request a free demo"}
           </button>
           <a
-            href="https://wa.me/916201167558"
+            href="https://wa.me/917525864470"
             target="_blank"
             rel="noopener noreferrer"
             className="text-center text-sm font-bold text-green-700 underline-offset-4 hover:underline dark:text-green-400"
           >
-            Or WhatsApp us: +91 62011 67558
+            Or WhatsApp us: +91 75258 64470 / +91 62011 67558
           </a>
         </div>
       </form>

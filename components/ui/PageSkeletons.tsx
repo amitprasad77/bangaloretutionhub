@@ -143,6 +143,57 @@ export function SitePageSkeleton() {
   );
 }
 
+export function CrashCourseSkeleton() {
+  return (
+    <div className="min-h-screen bg-stone-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100">
+      <Status label="Loading crash courses" />
+      <SiteHeaderSkeleton />
+      <main aria-hidden="true" className="mx-auto max-w-6xl space-y-12 px-4 py-12 sm:px-8">
+        <section className="space-y-5">
+          <Bar className="h-7 w-52 rounded-full" />
+          <div className="space-y-3">
+            <Bar className="h-10 w-full max-w-2xl sm:h-12" />
+            <Bar className="h-10 w-3/4 max-w-xl sm:h-12" />
+          </div>
+          <Bar className="h-4 w-full max-w-2xl" />
+          <Bar className="h-4 w-5/6 max-w-xl" />
+          <div className="flex flex-wrap gap-3 pt-1">
+            <Bar className="h-12 w-48 rounded-2xl" />
+            <Bar className="h-12 w-40 rounded-2xl" />
+          </div>
+        </section>
+        <section className="grid gap-6 lg:grid-cols-2">
+          {[0, 1, 2, 3].map((card) => (
+            <div
+              key={card}
+              className="space-y-4 rounded-3xl border border-slate-200 bg-white p-6 sm:p-8 dark:border-slate-800 dark:bg-slate-900"
+            >
+              <div className="flex items-start gap-4">
+                <Bar className="h-12 w-12 rounded-2xl" />
+                <div className="flex-1 space-y-2">
+                  <Bar className="h-3 w-24" />
+                  <Bar className="h-6 w-2/3" />
+                  <Bar className="h-3 w-40" />
+                </div>
+              </div>
+              <Bar className="h-4 w-full" />
+              <Bar className="h-4 w-5/6" />
+              {[0, 1, 2, 3].map((row) => (
+                <div key={row} className="flex items-center gap-2.5">
+                  <Bar className="h-4 w-4 rounded-full" />
+                  <Bar className="h-3 flex-1" />
+                </div>
+              ))}
+              <Bar className="h-11 w-36 rounded-xl" />
+            </div>
+          ))}
+        </section>
+      </main>
+      <SiteFooterSkeleton />
+    </div>
+  );
+}
+
 export function FormPageSkeleton({ wide = false }: { wide?: boolean }) {
   return (
     <div className="min-h-screen bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100">
@@ -333,6 +384,38 @@ export function AdminLoginSkeleton() {
         </div>
         <Bar className="h-12 w-full rounded-xl bg-slate-300 dark:bg-slate-700" />
       </div>
+    </div>
+  );
+}
+
+export function TestimonialsSkeleton() {
+  return (
+    <div className="min-h-screen bg-[#FFF9F1] font-sans text-stone-900 dark:bg-stone-950 dark:text-stone-100">
+      <Status label="Loading testimonials" />
+      <SiteHeaderSkeleton />
+      <main aria-hidden="true" className="mx-auto max-w-6xl space-y-8 px-4 py-14 sm:px-6 lg:py-20">
+        <div className="max-w-2xl space-y-3">
+          <Bar className="h-3 w-28 rounded-full" />
+          <Bar className="h-10 w-80 max-w-full sm:h-11" />
+          <Bar className="h-4 w-full" />
+          <Bar className="h-4 w-5/6" />
+        </div>
+        <div className="space-y-4 rounded-3xl border border-amber-200 bg-white p-6 shadow-sm dark:border-stone-800 dark:bg-stone-900 sm:p-10">
+          <Bar className="h-12 w-12 rounded-2xl" />
+          <Bar className="h-7 w-64 max-w-full" />
+          <div className="space-y-2 pt-1">
+            <Bar className="h-4 w-full max-w-2xl" />
+            <Bar className="h-4 w-5/6 max-w-xl" />
+            <Bar className="h-4 w-2/3 max-w-lg" />
+          </div>
+          <div className="flex flex-wrap gap-3 pt-2">
+            <Bar className="h-12 w-60 rounded-2xl" />
+            <Bar className="h-12 w-36 rounded-2xl" />
+            <Bar className="h-12 w-44 rounded-2xl" />
+          </div>
+        </div>
+      </main>
+      <SiteFooterSkeleton />
     </div>
   );
 }

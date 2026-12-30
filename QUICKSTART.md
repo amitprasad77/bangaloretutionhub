@@ -18,7 +18,7 @@ Before you begin, make sure you have:
    - Choose an organization (or create one)
    - Name: `bangalore-tuition-hub`
    - Database Password: Create a strong password (save it!)
-   - Region: Choose closest to Bangalore (e.g., Mumbai/Singapore)
+   - Region: Choose Singapore (closest Vercel region to Bangalore)
    - Click "Create new project"
 3. **Wait 2-3 minutes** for project to be provisioned
 
